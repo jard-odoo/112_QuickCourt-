@@ -6,6 +6,12 @@ import dotenv from "dotenv";
 import { errorMiddleware } from "./middleware/erored.js"
 
 import userRoutes from "./routes/user.routes.js";
+import venueRoutes from "./routes/venue.routes.js";
+import courtRoutes from "./routes/court.routes.js";
+import availabilityRoutes from "./routes/availability.routes.js";
+import bookingRoutes from "./routes/booking.routes.js";
+import reviewRoutes from "./routes/review.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 dotenv.config();
 
@@ -23,6 +29,12 @@ app.use(morgan("dev"));
 
 // Routes
 app.use("/api/v1/auth", userRoutes); // Handles: register, login, guest-login, refresh-token, me, logout
+app.use("/api/v1/venues", venueRoutes); // Handles: venue CRUD, images, admin actions
+app.use("/api/v1/courts", courtRoutes); // Handles: court CRUD operations
+app.use("/api/v1", availabilityRoutes); // Handles: court availability management
+app.use("/api/v1/bookings", bookingRoutes); // Handles: booking operations
+app.use("/api/v1/reviews", reviewRoutes); // Handles: review operations
+app.use("/api/v1/admin", adminRoutes); // Handles: admin dashboard and management
 
 // Root route
 app.get("/", (req, res) => {
