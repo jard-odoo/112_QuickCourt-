@@ -1,64 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useTheme } from "../context/ThemeContext";
 import ThemeToggle from "../Components/ThemeToggle";
-
-// Dummy venue data (from Home Page above)
-const venues = [
-  {
-    id: 1,
-    name: "Arena Stadium",
-    location: "City Center",
-    rating: 4.5,
-    price: 1200,
-    sport: "Football",
-    image: "https://source.unsplash.com/400x250/?stadium",
-  },
-  {
-    id: 2,
-    name: "Elite Courts",
-    location: "North Side",
-    rating: 4.7,
-    price: 800,
-    sport: "Tennis",
-    image: "https://source.unsplash.com/400x250/?court",
-  },
-  {
-    id: 3,
-    name: "Champ Ground",
-    location: "West End",
-    rating: 4.2,
-    price: 900,
-    sport: "Cricket",
-    image: "https://source.unsplash.com/400x250/?sports",
-  },
-  {
-    id: 4,
-    name: "Pro Arena",
-    location: "East Side",
-    rating: 4.9,
-    price: 1500,
-    sport: "Basketball",
-    image: "https://source.unsplash.com/400x250/?arena",
-  },
-  {
-    id: 5,
-    name: "City Tennis Complex",
-    location: "City Park",
-    rating: 4.8,
-    price: 1000,
-    sport: "Tennis",
-    image: "https://source.unsplash.com/400x250/?tennis",
-  },
-  {
-    id: 6,
-    name: "Grand Footy Field",
-    location: "South End",
-    rating: 4.3,
-    price: 1100,
-    sport: "Football",
-    image: "https://source.unsplash.com/400x250/?football",
-  },
-];
+import axios from "../axios";
 
 const sportsOptions = [
   "Football",
@@ -74,6 +17,36 @@ export default function Venues() {
   const [selectedSports, setSelectedSports] = useState([]);
   const [price, setPrice] = useState(2000);
   const [rating, setRating] = useState(0);
+  const [venues, setVenues] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // Fetch venues from backend
+  useEffect(() => {
+    const fetchVenues = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const params = {
+          search,
+          sports: selectedSports.join(","),
+          maxPrice: price,
+          minRating: rating,
+        };
+        // Remove empty params
+        Object.keys(params).forEach(
+          (k) => (params[k] === "" || params[k] === 0 || params[k] === null) && delete params[k]
+        );
+        const res = await axios.get("/api/v1/venue", { params });
+        setVenues(res.data.data || []);
+      } catch (err) {
+        setError(err.response?.data?.message || "Failed to load venues");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchVenues();
+  }, [search, selectedSports, price, rating]);
 
   const handleSportChange = (sport) => {
     if (selectedSports.includes(sport)) {
@@ -90,15 +63,6 @@ export default function Venues() {
     setRating(0);
   };
 
-  // Filter venues
-  const filteredVenues = venues.filter(
-    (v) =>
-      v.name.toLowerCase().includes(search.toLowerCase()) &&
-      (selectedSports.length === 0 || selectedSports.includes(v.sport)) &&
-      v.price <= price &&
-      v.rating >= rating
-  );
-
   return (
     <div
       className={
@@ -111,7 +75,6 @@ export default function Venues() {
         <ThemeToggle />
       </div>
       {/* Header */}
-      
 
       {/* Layout */}
       <div className="flex flex-col md:flex-row max-w-7xl mx-auto mt-8 px-4 gap-8">
@@ -197,27 +160,34 @@ export default function Venues() {
 
         {/* Main Venue Cards */}
         <main className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredVenues.length > 0 ? (
-            filteredVenues.map((v) => (
+          {loading ? (
+            <p className="col-span-full text-center text-gray-500 dark:text-gray-400">Loading venues...</p>
+          ) : error ? (
+            <p className="col-span-full text-center text-red-500">{error}</p>
+          ) : venues.length > 0 ? (
+            venues.map((v) => (
               <div
-                key={v.id}
+                key={v._id || v.id}
                 className="bg-white dark:bg-black border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg overflow-hidden flex flex-col"
               >
                 <img
-                  src={v.image}
+                  src={v.images?.[0] || "https://source.unsplash.com/400x250/?stadium"}
                   alt={v.name}
                   className="h-40 object-cover w-full"
                 />
                 <div className="p-5 flex flex-col flex-1">
                   <h3 className="font-bold text-lg mb-1">{v.name}</h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
-                    {v.location}
+                    {v.location || v.address}
                   </p>
                   <div className="mb-2 text-yellow-400 font-semibold">
-                    ★ {v.rating}
+                    ★ {v.rating || v.avgRating || "-"}
                   </div>
                   <div className="mb-4 text-sm font-medium">
-                    Sport: {v.sport}
+                    Sport: {v.sports?.join(", ") || v.sport || "-"}
+                  </div>
+                  <div className="mb-4 text-sm font-medium">
+                    Price: ₹{v.pricePerHour || v.price || "-"}
                   </div>
                   <div className="mt-auto">
                     <button className="w-full bg-black text-white dark:bg-white dark:text-black py-2 rounded hover:opacity-90">
