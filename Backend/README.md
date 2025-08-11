@@ -5,7 +5,7 @@ A comprehensive backend API for the QuickCourt local sports booking platform.
 ## 🚀 Features
 
 ### User Management
-- **User Registration** with email OTP verification
+- **User Registration** with immediate login
 - **Role-based Authentication** (User, Owner, Admin, Guest)
 - **JWT-based Authentication** with refresh tokens
 - **Profile Management** with avatar uploads
@@ -52,7 +52,6 @@ A comprehensive backend API for the QuickCourt local sports booking platform.
 - **Database**: MongoDB with Mongoose ODM
 - **Authentication**: JWT with bcrypt
 - **File Upload**: Multer + Cloudinary
-- **Email**: Nodemailer for OTP verification
 - **Validation**: Built-in validation with custom error handling
 - **Pagination**: Custom pagination implementation
 
@@ -98,10 +97,6 @@ A comprehensive backend API for the QuickCourt local sports booking platform.
    CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
    CLOUDINARY_API_KEY=your_cloudinary_api_key
    CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-   
-   # Email Configuration
-   EMAIL_USER=your_email@gmail.com
-   EMAIL_PASS=your_email_app_password
    ```
 
 4. **Start the server**
@@ -118,7 +113,6 @@ A comprehensive backend API for the QuickCourt local sports booking platform.
 ### User Model
 - Basic info (name, email, password)
 - Role-based access control
-- Email verification status
 - Profile picture support
 - Notification system
 
@@ -150,25 +144,13 @@ A comprehensive backend API for the QuickCourt local sports booking platform.
 - Comment system
 - One review per user per venue
 
-### OTP Model
-- Email verification
-- 6-digit codes
-- 5-minute expiration
-- Single-use validation
-
 ## 🔐 API Endpoints
 
 ### Authentication
 - `POST /api/v1/auth/register` - User registration
 - `POST /api/v1/auth/login` - User login
-- `POST /api/v1/auth/verify-email` - Complete registration with OTP
 - `POST /api/v1/auth/logout` - User logout
 - `GET /api/v1/auth/me` - Get current user
-
-### OTP Verification
-- `POST /api/v1/otp/send` - Send verification OTP
-- `POST /api/v1/otp/verify` - Verify OTP
-- `POST /api/v1/otp/resend` - Resend OTP
 
 ### Venues
 - `GET /api/v1/venues` - List venues (public)
@@ -289,5 +271,4 @@ For support and questions:
 - Booking system with conflict prevention
 - Review and rating system
 - Admin and owner dashboards
-- OTP email verification
 - Role-based access control 

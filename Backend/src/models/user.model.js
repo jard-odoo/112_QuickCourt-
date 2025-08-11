@@ -37,10 +37,6 @@ const UserSchema = new mongoose.Schema(
       enum: ["user", "admin", "guest", "owner"],
       default: "user",
     },
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
     refreshToken: String,
     lastLogin: Date,
     lastActive: Date,

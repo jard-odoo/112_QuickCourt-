@@ -38,34 +38,9 @@ POST /auth/register
   "role": "user"
 }
 ```
-**Response:** User created, email verification required
+**Response:** User created and logged in with tokens
 
-### 2. Send OTP
-```http
-POST /otp/send
-```
-**Body:**
-```json
-{
-  "email": "john@example.com"
-}
-```
-**Response:** OTP sent to email
-
-### 3. Verify OTP & Complete Registration
-```http
-POST /auth/verify-email
-```
-**Body:**
-```json
-{
-  "email": "john@example.com",
-  "otp": "123456"
-}
-```
-**Response:** Email verified, user logged in with tokens
-
-### 4. User Login
+### 2. User Login
 ```http
 POST /auth/login
 ```
@@ -78,26 +53,26 @@ POST /auth/login
 ```
 **Response:** Access and refresh tokens
 
-### 5. Guest Login
+### 3. Guest Login
 ```http
 POST /auth/guest-login
 ```
 **Response:** Guest user created and logged in
 
-### 6. Refresh Token
+### 4. Refresh Token
 ```http
 POST /auth/refresh-token
 ```
 **Response:** New access token
 
-### 7. Logout
+### 5. Logout
 ```http
 POST /auth/logout
 ```
 **Headers:** Authorization required
 **Response:** User logged out
 
-### 8. Get Current User
+### 6. Get Current User
 ```http
 GET /auth/me
 ```
@@ -513,12 +488,11 @@ All endpoints return consistent error responses:
 
 ## 📝 Notes
 
-1. **OTP Verification**: Users must verify their email with OTP before they can log in
-2. **Role-Based Access**: Different endpoints require different user roles
-3. **File Uploads**: Image uploads use Cloudinary for storage
-4. **Pagination**: List endpoints support pagination with `page` and `limit` parameters
-5. **Search & Filters**: Venue search supports multiple filter options
-6. **Real-time Validation**: Booking system prevents double-booking and validates time slots
+1. **Role-Based Access**: Different endpoints require different user roles
+2. **File Uploads**: Image uploads use Cloudinary for storage
+3. **Pagination**: List endpoints support pagination with `page` and `limit` parameters
+4. **Search & Filters**: Venue search supports multiple filter options
+5. **Real-time Validation**: Booking system prevents double-booking and validates time slots
 
 ## 🚀 Getting Started
 

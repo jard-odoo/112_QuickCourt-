@@ -50,76 +50,23 @@ export const registerUser = asyncHandler(async (req, res) => {
     password,
     profilePic: profilePic || "",
     role,
-    isVerified: false, // User must verify email with OTP first
   });
+
+  // Generate tokens and log user in directly
+  const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user._id);
 
   const registeredUser = await User.findById(user._id).select("-password -refreshToken");
 
   return res
     .status(201)
-    .json({
-      success: true,
-      user: registeredUser,
-      message: "User registered successfully. Please verify your email with OTP to complete registration."
-    });
-});
-
-// =================== VERIFY EMAIL AND COMPLETE REGISTRATION ===================
-export const verifyEmailAndCompleteRegistration = asyncHandler(async (req, res) => {
-  const { email, otp } = req.body;
-
-  if (!email || !otp) {
-    throw new ApiError(400, "Email and OTP are required");
-  }
-
-  // Find user
-  const user = await User.findOne({ email });
-  if (!user) {
-    throw new ApiError(404, "User not found");
-  }
-
-  if (user.isVerified) {
-    throw new ApiError(400, "Email is already verified");
-  }
-
-  // Import OTP model to verify
-  const { OTP } = await import("../models/index.js");
-  
-  // Verify OTP
-  const otpRecord = await OTP.findOne({
-    email,
-    otp,
-    isUsed: false,
-    expiresAt: { $gt: new Date() },
-  });
-
-  if (!otpRecord) {
-    throw new ApiError(400, "Invalid or expired OTP");
-  }
-
-  // Mark OTP as used
-  otpRecord.isUsed = true;
-  await otpRecord.save();
-
-  // Mark user as verified
-  user.isVerified = true;
-  await user.save();
-
-  // Generate tokens and log user in
-  const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user._id);
-
-  const verifiedUser = await User.findById(user._id).select("-password -refreshToken");
-
-  return res
-    .status(200)
     .cookie("accessToken", accessToken, cookieOptions)
     .cookie("refreshToken", refreshToken, cookieOptions)
     .json({
       success: true,
-      user: verifiedUser,
+      user: registeredUser,
       accessToken,
       refreshToken,
-      message: "Email verified successfully and user logged in"
+      message: "User registered and logged in successfully"
     });
 });
 
@@ -135,9 +82,6 @@ export const loginUser = asyncHandler(async (req, res) => {
 
   const isPasswordValid = await user.isPasswordCorrect(password);
   if (!isPasswordValid) throw new ApiError(401, "Invalid credentials");
-
-  if (user.role !== "guest" && !user.isVerified)
-    throw new ApiError(401, "Please verify your email");
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(
     user._id

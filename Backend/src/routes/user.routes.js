@@ -12,7 +12,6 @@ import {
   uploadAvatarMiddleware,
   uploadAvatarTemp,
   uploadAvatarTempMiddleware,
-  verifyEmailAndCompleteRegistration,
 } from "../controllers/user.controller.js";
 
 import { verifyJWT } from "../middleware/auth.middleware.js"; // ✅ consistent
@@ -24,7 +23,6 @@ router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.post("/guest-login", guestLogin);
 router.post("/refresh-token", refreshAccessToken);
-router.post("/verify-email", verifyEmailAndCompleteRegistration);
 router.put("/users/avatar-upload-temp", uploadAvatarTempMiddleware, uploadAvatarTemp);
 
 // Protected routes
