@@ -38,8 +38,30 @@ const BookingSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["booked", "cancelled", "completed"],
-      default: "booked",
+      enum: ["pending_approval", "approved", "rejected", "booked", "cancelled", "completed"],
+      default: "pending_approval",
+    },
+    approvalStatus: {
+      type: String,
+      enum: ["pending", "approved", "rejected", "queued"],
+      default: "pending",
+    },
+    ownerNotes: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
+    approvedAt: {
+      type: Date,
+    },
+    approvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    rejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: 500,
     },
   },
   { timestamps: true }
@@ -63,10 +85,16 @@ BookingSchema.index({ paymentStatus: 1 });
 // Index for booking status queries
 BookingSchema.index({ status: 1 });
 
+// Index for approval status queries
+BookingSchema.index({ approvalStatus: 1 });
+
 // Compound index for user + date queries
 BookingSchema.index({ user: 1, date: 1 });
 
 // Compound index for user + status queries
 BookingSchema.index({ user: 1, status: 1 });
+
+// Compound index for approval status + date queries
+BookingSchema.index({ approvalStatus: 1, date: 1 });
 
 export const Booking = mongoose.model("Booking", BookingSchema); 

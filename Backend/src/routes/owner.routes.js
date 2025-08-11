@@ -9,6 +9,11 @@ import {
   manageCourtAvailability,
   getOwnerBookings
 } from "../controllers/owner.controller.js";
+import {
+  getPendingApprovals,
+  updateBookingApproval,
+  confirmPayment
+} from "../controllers/booking.controller.js";
 import { verifyJWT } from "../middleware/auth.middleware.js";
 import { requireOwner } from "../middleware/roleAuth.middleware.js";
 
@@ -46,5 +51,15 @@ router.post("/courts/:courtId/availability", manageCourtAvailability);
 // =================== BOOKING MANAGEMENT ===================
 // Get bookings for owner's venues
 router.get("/venues/:venueId/bookings", getOwnerBookings);
+
+// =================== BOOKING APPROVAL WORKFLOW ===================
+// Get pending approvals for a venue
+router.get("/venues/:venueId/pending-approvals", getPendingApprovals);
+
+// Approve/reject/queue a booking
+router.put("/bookings/:bookingId/approval", updateBookingApproval);
+
+// Confirm payment for approved booking
+router.put("/bookings/:bookingId/confirm-payment", confirmPayment);
 
 export default router; 

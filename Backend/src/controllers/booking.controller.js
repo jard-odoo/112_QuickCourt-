@@ -45,11 +45,11 @@ export const createBooking = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Venue is not yet approved");
   }
 
-  // Check for overlapping bookings
+  // Check for overlapping bookings (only approved/completed ones)
   const overlappingBooking = await Booking.findOne({
     court: courtId,
     date: bookingDate,
-    status: { $in: ["booked", "completed"] },
+    status: { $in: ["approved", "booked", "completed"] },
     $or: [
       {
         startTime: { $lt: endTime },
@@ -80,7 +80,7 @@ export const createBooking = asyncHandler(async (req, res) => {
                 (parseInt(startTime.split(':')[0]) + parseInt(startTime.split(':')[1]) / 60);
   const priceTotal = hours * court.pricePerHour;
 
-  // Create booking
+  // Create booking with pending approval
   const booking = await Booking.create({
     user: req.user._id,
     court: courtId,
@@ -89,7 +89,8 @@ export const createBooking = asyncHandler(async (req, res) => {
     endTime,
     priceTotal: Math.round(priceTotal * 100) / 100,
     paymentStatus: "pending",
-    status: "booked"
+    status: "pending_approval",
+    approvalStatus: "pending"
   });
 
   const populatedBooking = await Booking.findById(booking._id)
@@ -100,7 +101,7 @@ export const createBooking = asyncHandler(async (req, res) => {
     });
 
   return res.status(201).json(
-    new ApiResponse(201, populatedBooking, "Booking created successfully")
+    new ApiResponse(201, populatedBooking, "Booking request submitted successfully. Waiting for owner approval.")
   );
 });
 
@@ -330,5 +331,223 @@ export const getAllBookings = asyncHandler(async (req, res) => {
         hasPrev: parseInt(page) > 1
       }
     }, "All bookings fetched successfully")
+  );
+}); 
+
+// =================== APPROVE/REJECT BOOKING (Owner) ===================
+export const updateBookingApproval = asyncHandler(async (req, res) => {
+  const { bookingId } = req.params;
+  const { action, notes, rejectionReason } = req.body;
+
+  if (!bookingId || !action) {
+    throw new ApiError(400, "Booking ID and action are required");
+  }
+
+  if (!["approve", "reject", "queue"].includes(action)) {
+    throw new ApiError(400, "Action must be 'approve', 'reject', or 'queue'");
+  }
+
+  // Find booking and check if user owns the venue
+  const booking = await Booking.findById(bookingId)
+    .populate({
+      path: "court",
+      populate: { path: "venue", select: "owner name" }
+    });
+
+  if (!booking) {
+    throw new ApiError(404, "Booking not found");
+  }
+
+  // Check if user owns the venue
+  if (booking.court.venue.owner.toString() !== req.user._id.toString()) {
+    throw new ApiError(403, "You can only manage bookings for your own venues");
+  }
+
+  // Check if booking is still pending approval
+  if (booking.approvalStatus !== "pending") {
+    throw new ApiError(400, "This booking has already been processed");
+  }
+
+  let updateData = {};
+
+  switch (action) {
+    case "approve":
+      updateData = {
+        approvalStatus: "approved",
+        status: "approved",
+        ownerNotes: notes || "",
+        approvedAt: new Date(),
+        approvedBy: req.user._id
+      };
+      break;
+    case "reject":
+      updateData = {
+        approvalStatus: "rejected",
+        status: "rejected",
+        ownerNotes: notes || "",
+        rejectionReason: rejectionReason || "No reason provided",
+        approvedAt: new Date(),
+        approvedBy: req.user._id
+      };
+      break;
+    case "queue":
+      updateData = {
+        approvalStatus: "queued",
+        status: "pending_approval",
+        ownerNotes: notes || "Added to queue for later review",
+        approvedAt: new Date(),
+        approvedBy: req.user._id
+      };
+      break;
+  }
+
+  const updatedBooking = await Booking.findByIdAndUpdate(
+    bookingId,
+    updateData,
+    { new: true, runValidators: true }
+  ).populate([
+    { path: "user", select: "fullName email" },
+    { path: "court", populate: { path: "venue", select: "name" } }
+  ]);
+
+  return res.status(200).json(
+    new ApiResponse(200, updatedBooking, `Booking ${action}d successfully`)
+  );
+});
+
+// =================== CONFIRM PAYMENT (Owner) ===================
+export const confirmPayment = asyncHandler(async (req, res) => {
+  const { bookingId } = req.params;
+
+  if (!bookingId) {
+    throw new ApiError(400, "Booking ID is required");
+  }
+
+  // Find booking and check if user owns the venue
+  const booking = await Booking.findById(bookingId)
+    .populate({
+      path: "court",
+      populate: { path: "venue", select: "owner name" }
+    });
+
+  if (!booking) {
+    throw new ApiError(404, "Booking not found");
+  }
+
+  // Check if user owns the venue
+  if (booking.court.venue.owner.toString() !== req.user._id.toString()) {
+    throw new ApiError(403, "You can only manage bookings for your own venues");
+  }
+
+  // Check if booking is approved and payment is pending
+  if (booking.approvalStatus !== "approved") {
+    throw new ApiError(400, "Only approved bookings can have payments confirmed");
+  }
+
+  if (booking.paymentStatus === "paid") {
+    throw new ApiError(400, "Payment has already been confirmed");
+  }
+
+  // Update payment status and booking status
+  const updatedBooking = await Booking.findByIdAndUpdate(
+    bookingId,
+    {
+      paymentStatus: "paid",
+      status: "booked"
+    },
+    { new: true, runValidators: true }
+  ).populate([
+    { path: "user", select: "fullName email" },
+    { path: "court", populate: { path: "venue", select: "name" } }
+  ]);
+
+  return res.status(200).json(
+    new ApiResponse(200, updatedBooking, "Payment confirmed successfully")
+  );
+});
+
+// =================== GET PENDING APPROVALS (Owner) ===================
+export const getPendingApprovals = asyncHandler(async (req, res) => {
+  const { venueId } = req.params;
+  const { page = 1, limit = 10, approvalStatus = "pending" } = req.query;
+
+  if (!venueId) {
+    throw new ApiError(400, "Venue ID is required");
+  }
+
+  // Check if venue exists and user owns it
+  const venue = await Venue.findById(venueId);
+  if (!venue) {
+    throw new ApiError(404, "Venue not found");
+  }
+
+  if (venue.owner.toString() !== req.user._id.toString()) {
+    throw new ApiError(403, "You can only view bookings for your own venues");
+  }
+
+  // Get all courts for the venue
+  const courts = await Court.find({ venue: venueId }).select("_id");
+  const courtIds = courts.map(court => court._id);
+
+  // Build filter for pending approvals
+  const filter = { 
+    court: { $in: courtIds },
+    approvalStatus: approvalStatus
+  };
+
+  // Calculate pagination
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+
+  // Get pending approvals
+  const bookings = await Booking.find(filter)
+    .populate("user", "fullName email phone")
+    .populate("court", "name pricePerHour")
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(parseInt(limit));
+
+  // Get total count
+  const total = await Booking.countDocuments(filter);
+
+  // Calculate total pages
+  const totalPages = Math.ceil(total / parseInt(limit));
+
+  // Get counts for different approval statuses
+  const pendingCount = await Booking.countDocuments({
+    court: { $in: courtIds },
+    approvalStatus: "pending"
+  });
+
+  const queuedCount = await Booking.countDocuments({
+    court: { $in: courtIds },
+    approvalStatus: "queued"
+  });
+
+  const approvedCount = await Booking.countDocuments({
+    court: { $in: courtIds },
+    approvalStatus: "approved",
+    paymentStatus: "pending"
+  });
+
+  return res.status(200).json(
+    new ApiResponse(200, {
+      venue: {
+        _id: venue._id,
+        name: venue.name
+      },
+      bookings,
+      counts: {
+        pending: pendingCount,
+        queued: queuedCount,
+        approved: approvedCount
+      },
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages,
+        total,
+        hasNext: parseInt(page) < totalPages,
+        hasPrev: parseInt(page) > 1
+      }
+    }, "Pending approvals fetched successfully")
   );
 }); 
