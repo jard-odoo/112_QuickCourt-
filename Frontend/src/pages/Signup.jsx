@@ -54,6 +54,7 @@ export default function Signup() {
     fullName: "",
     email: "",
     password: "",
+    role: "user", // default role
   });
   const [profilePicFile, setProfilePicFile] = useState(null);
   const [profilePicPreview, setProfilePicPreview] = useState("");
@@ -156,9 +157,14 @@ export default function Signup() {
         email: formData.email,
         password: formData.password,
         profilePic: profilePicUrl,
+        role: formData.role,
       });
 
-      navigate("/home");
+      if (formData.role === "owner") {
+        navigate("/owner/dashboard");
+      } else {
+        navigate("/home");
+      }
     } catch (err) {
       console.error("Signup error:", err);
       setError(
@@ -322,6 +328,23 @@ export default function Signup() {
 
               <div className="space-y-4">
                 <LabelInputContainer>
+                  <Label htmlFor="role" className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+                    Register as
+                  </Label>
+                  <select
+                    id="role"
+                    name="role"
+                    value={formData.role}
+                    onChange={handleInputChange}
+                    className="h-11 text-sm border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 rounded-lg transition-colors"
+                    required
+                  >
+                    <option value="user">User</option>
+                    <option value="owner">Facility Owner</option>
+                  </select>
+                </LabelInputContainer>
+
+                <LabelInputContainer>
                   <Label
                     htmlFor="fullName"
                     className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-1"
@@ -399,28 +422,7 @@ export default function Signup() {
           </button>
 
               {/* Submit Button */}
-              <div className="pt-1">
-                <button
-                  className={cn(
-                    "group/btn relative block h-11 w-full rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 font-semibold text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1] disabled:opacity-60 disabled:cursor-not-allowed  items-center justify-center space-x-2"
-                  )}
-                  type="submit"
-                  disabled={loading}
-                  aria-busy={loading ? "true" : "false"}
-                >
-                  {loading ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      <span className="text-sm">Creating account...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-sm">Create Account</span>
-                      <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                    </>
-                  )}
-                </button>
-              </div>
+              
 
               {/* Login Link */}
               <div className="text-center pt-3 border-t border-gray-200 dark:border-gray-700">

@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from "react";
 import axios from "../axios";
+import { useLocation } from "react-router-dom";
+
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
 
 export default function CourtManagement() {
+  const query = useQuery();
+  const venueIdFromQuery = query.get("venueId");
   const [venues, setVenues] = useState([]);
-  const [selectedVenue, setSelectedVenue] = useState("");
+  const [selectedVenue, setSelectedVenue] = useState(venueIdFromQuery || "");
   const [courts, setCourts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -21,6 +28,12 @@ export default function CourtManagement() {
     };
     fetchVenues();
   }, []);
+
+  useEffect(() => {
+    if (venueIdFromQuery && venues.length > 0) {
+      setSelectedVenue(venueIdFromQuery);
+    }
+  }, [venueIdFromQuery, venues]);
 
   useEffect(() => {
     const fetchCourts = async () => {

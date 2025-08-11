@@ -38,7 +38,8 @@ export default function Venues() {
           (k) => (params[k] === "" || params[k] === 0 || params[k] === null) && delete params[k]
         );
         const res = await axios.get("/api/v1/venue", { params });
-        setVenues(res.data.data || []);
+        // Only show approved venues
+        setVenues((res.data.data || []).filter(v => v.status === 'approved'));
       } catch (err) {
         setError(err.response?.data?.message || "Failed to load venues");
       } finally {

@@ -85,6 +85,14 @@ export default function FacilityManagement() {
             <div className="font-bold">{venue.name}</div>
             <div>{venue.address}</div>
             <div>{venue.description}</div>
+            <div className="mt-1">
+              <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${venue.status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                {venue.status === 'approved' ? 'Approved' : 'Pending Approval'}
+              </span>
+              {venue.status !== 'approved' && (
+                <span className="ml-2 text-yellow-600 text-xs">Waiting for admin approval.</span>
+              )}
+            </div>
             <button className="mt-2 bg-yellow-500 text-white px-3 py-1 rounded" onClick={() => handleEdit(venue)}>Edit</button>
             <div className="mt-2">
               <input type="file" onChange={e => setImageFile(e.target.files[0])} />
@@ -97,6 +105,9 @@ export default function FacilityManagement() {
                 ))}
               </div>
             )}
+            <div className="mt-2">
+              <a href={`/owner/court-management?venueId=${venue._id}`} className="text-blue-600 underline text-sm">Manage Courts</a>
+            </div>
           </div>
         ))}
       </div>
