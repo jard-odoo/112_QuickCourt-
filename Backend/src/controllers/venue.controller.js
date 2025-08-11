@@ -1,7 +1,7 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { Venue, Court, Review, AdminAction, VenueImage } from "../models/index.js";
+import { Venue } from "../models/index.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import multer from "multer";
 import fs from "fs";
@@ -26,15 +26,50 @@ const upload = multer({
     fileSize: 10 * 1024 * 1024, // 10MB limit for venue images
   },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
+    // Validate image types
+    if (file.mimetype.startsWith('image/') && 
+        ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Only image files are allowed'), false);
+      cb(new Error('Only JPG, PNG, and WebP images are allowed'), false);
     }
   }
 });
 
-export const uploadVenueImagesMiddleware = upload.array("images", 10); // Max 10 images
+export const uploadVenueImagesMiddleware = upload.array("photos", 10); // Max 10 images
+
+// =================== HOME ROUTE - Get Approved Venues ===================
+export const getHomeVenues = asyncHandler(async (req, res) => {
+  try {
+    // Fetch only approved venues, sorted by newest first
+    const venues = await Venue.find({ status: "approved" })
+      .populate("owner", "fullName email")
+      .sort({ createdAt: -1 })
+      .select("name sports_supported price_per_hour location photos rating reviewCount createdAt");
+
+    // Transform data to match frontend requirements
+    const transformedVenues = venues.map(venue => ({
+      id: venue._id,
+      name: venue.name,
+      sports_supported: venue.sports_supported,
+      price_per_hour: venue.price_per_hour,
+      location: venue.location,
+      first_photo: venue.photos[0] || null,
+      rating: venue.rating,
+      reviewCount: venue.reviewCount,
+      createdAt: venue.createdAt
+    }));
+
+    return res.status(200).json({
+      success: true,
+      count: transformedVenues.length,
+      data: transformedVenues
+    });
+  } catch (error) {
+    console.error("Error fetching home venues:", error);
+    throw new ApiError(500, "Failed to fetch venues");
+  }
+});
 
 // =================== GET VENUES (Public) ===================
 export const getVenues = asyncHandler(async (req, res) => {
@@ -42,16 +77,15 @@ export const getVenues = asyncHandler(async (req, res) => {
     page = 1,
     limit = 10,
     search = "",
-    sportType = "",
-    city = "",
-    state = "",
+    sports = "",
+    location = "",
     minPrice = "",
     maxPrice = "",
-    isApproved = true
+    status = "approved"
   } = req.query;
 
   // Build filter object
-  const filter = { isApproved: isApproved === "true" };
+  const filter = { status: status === "approved" ? "approved" : { $in: ["approved", "pending"] } };
   
   if (search) {
     filter.$or = [
@@ -60,14 +94,17 @@ export const getVenues = asyncHandler(async (req, res) => {
     ];
   }
   
-  if (sportType) filter.sportType = sportType;
-  if (city) filter.city = { $regex: city, $options: "i" };
-  if (state) filter.state = { $regex: state, $options: "i" };
+  if (sports) {
+    const sportsArray = sports.split(",").map(s => s.trim());
+    filter.sports_supported = { $in: sportsArray };
+  }
+  
+  if (location) filter.location = { $regex: location, $options: "i" };
   
   if (minPrice || maxPrice) {
-    filter.pricePerHour = {};
-    if (minPrice) filter.pricePerHour.$gte = parseFloat(minPrice);
-    if (maxPrice) filter.pricePerHour.$lte = parseFloat(maxPrice);
+    filter.price_per_hour = {};
+    if (minPrice) filter.price_per_hour.$gte = parseFloat(minPrice);
+    if (maxPrice) filter.price_per_hour.$lte = parseFloat(maxPrice);
   }
 
   // Calculate pagination
@@ -86,18 +123,18 @@ export const getVenues = asyncHandler(async (req, res) => {
   // Calculate total pages
   const totalPages = Math.ceil(total / parseInt(limit));
 
-  return res.status(200).json(
-    new ApiResponse(200, {
-      venues,
-      pagination: {
-        currentPage: parseInt(page),
-        totalPages,
-        total,
-        hasNext: parseInt(page) < totalPages,
-        hasPrev: parseInt(page) > 1
-      }
-    }, "Venues fetched successfully")
-  );
+  return res.status(200).json({
+    success: true,
+    count: venues.length,
+    data: venues,
+    pagination: {
+      currentPage: parseInt(page),
+      totalPages,
+      total,
+      hasNext: parseInt(page) < totalPages,
+      hasPrev: parseInt(page) > 1
+    }
+  });
 });
 
 // =================== GET VENUE BY ID (Public) ===================
@@ -110,312 +147,245 @@ export const getVenueById = asyncHandler(async (req, res) => {
 
   // Get venue with owner details
   const venue = await Venue.findById(venueId)
-    .populate("owner", "fullName email")
-    .populate({
-      path: "courts",
-      match: { isActive: true },
-      select: "name pricePerHour"
-    });
+    .populate("owner", "fullName email");
 
   if (!venue) {
     throw new ApiError(404, "Venue not found");
   }
 
-  // Get reviews for the venue
-  const reviews = await Review.find({ venue: venueId })
-    .populate("user", "fullName")
-    .sort({ createdAt: -1 })
-    .limit(10);
-
-  // Get venue images
-  const images = await VenueImage.find({ venue: venueId })
-    .sort({ uploadedAt: -1 });
-
-  // Calculate average rating
-  const avgRating = reviews.length > 0 
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length 
-    : 0;
-
-  const venueData = {
-    ...venue.toObject(),
-    reviews,
-    images,
-    avgRating: Math.round(avgRating * 10) / 10,
-    reviewCount: reviews.length
-  };
-
-  return res.status(200).json(
-    new ApiResponse(200, venueData, "Venue details fetched successfully")
-  );
+  return res.status(200).json({
+    success: true,
+    data: venue
+  });
 });
 
-// =================== CREATE VENUE (Owner) ===================
+// =================== CREATE VENUE (Facility Owner Only) ===================
 export const createVenue = asyncHandler(async (req, res) => {
   const {
     name,
-    sportType,
     description,
-    address,
-    city,
-    state,
-    lat,
-    lng,
-    pricePerHour,
-    imageUrl
+    location,
+    sports_supported,
+    price_per_hour,
+    amenities = []
   } = req.body;
 
-  // Check if user is owner or admin
-  if (!["owner", "admin"].includes(req.user.role)) {
-    throw new ApiError(403, "Only owners and admins can create venues");
+  // Check if user has the right role
+  if (req.user.role !== "Facility Owner" && req.user.role !== "admin") {
+    throw new ApiError(403, "Only Facility Owners can create venues");
   }
 
   // Validate required fields
-  if (!name || !sportType || !description || !address || !city || !state || !lat || !lng || !pricePerHour) {
+  if (!name || !description || !location || !sports_supported || !price_per_hour) {
     throw new ApiError(400, "All required fields must be provided");
   }
 
-  // Create venue
-  const venue = await Venue.create({
-    owner: req.user._id,
-    name,
-    sportType,
-    description,
-    address,
-    city,
-    state,
-    lat: parseFloat(lat),
-    lng: parseFloat(lng),
-    pricePerHour: parseFloat(pricePerHour),
-    imageUrl: imageUrl || "",
-    isApproved: req.user.role === "admin" // Auto-approve if admin creates
-  });
+  // Validate sports_supported is an array with at least one item
+  if (!Array.isArray(sports_supported) || sports_supported.length === 0) {
+    throw new ApiError(400, "At least one sport must be supported");
+  }
 
-  // Populate owner details
-  const populatedVenue = await Venue.findById(venue._id)
-    .populate("owner", "fullName email");
+  // Validate price_per_hour is a positive number
+  if (isNaN(price_per_hour) || parseFloat(price_per_hour) <= 0) {
+    throw new ApiError(400, "Price per hour must be a positive number");
+  }
 
-  return res.status(201).json(
-    new ApiResponse(201, populatedVenue, "Venue created successfully")
-  );
+  // Handle photo uploads if files are present
+  let photoUrls = [];
+  if (req.files && req.files.length > 0) {
+    try {
+      // Upload each photo to Cloudinary
+      const uploadPromises = req.files.map(file => uploadOnCloudinary(file.path));
+      const uploadResults = await Promise.all(uploadPromises);
+      
+      // Extract secure URLs
+      photoUrls = uploadResults
+        .filter(result => result !== null)
+        .map(result => result.secure_url);
+
+      if (photoUrls.length === 0) {
+        throw new ApiError(400, "Failed to upload photos");
+      }
+    } catch (uploadError) {
+      console.error("Photo upload error:", uploadError);
+      throw new ApiError(500, "Failed to upload photos");
+    }
+  } else {
+    throw new ApiError(400, "At least one photo is required");
+  }
+
+  try {
+    // Create venue
+    const venue = await Venue.create({
+      owner: req.user._id,
+      name,
+      description,
+      location,
+      sports_supported,
+      price_per_hour: parseFloat(price_per_hour),
+      amenities,
+      photos: photoUrls,
+      status: req.user.role === "admin" ? "approved" : "approved" // Auto-approve for now
+    });
+
+    // Populate owner details
+    const populatedVenue = await Venue.findById(venue._id)
+      .populate("owner", "fullName email");
+
+    return res.status(201).json({
+      success: true,
+      data: populatedVenue,
+      message: "Venue created successfully"
+    });
+  } catch (error) {
+    // If venue creation fails, try to delete uploaded photos
+    if (photoUrls.length > 0) {
+      console.log("Venue creation failed, cleaning up uploaded photos");
+      // Note: In production, you might want to implement Cloudinary deletion here
+    }
+    throw error;
+  }
 });
 
-// =================== UPDATE VENUE (Owner) ===================
+// =================== UPDATE VENUE ===================
 export const updateVenue = asyncHandler(async (req, res) => {
   const { venueId } = req.params;
   const updateData = req.body;
 
-  if (!venueId) {
-    throw new ApiError(400, "Venue ID is required");
-  }
-
-  // Find venue and check ownership
+  // Check if venue exists and user owns it
   const venue = await Venue.findById(venueId);
   if (!venue) {
     throw new ApiError(404, "Venue not found");
   }
 
-  // Check if user is owner or admin
   if (venue.owner.toString() !== req.user._id.toString() && req.user.role !== "admin") {
-    throw new ApiError(403, "You can only edit your own venues");
+    throw new ApiError(403, "You can only update your own venues");
   }
 
-  // Remove fields that shouldn't be updated
-  delete updateData.owner;
-  delete updateData.isApproved;
-  delete updateData.createdAt;
-  delete updateData.updatedAt;
+  // Handle photo updates if new files are uploaded
+  if (req.files && req.files.length > 0) {
+    try {
+      const uploadPromises = req.files.map(file => uploadOnCloudinary(file.path));
+      const uploadResults = await Promise.all(uploadPromises);
+      
+      const newPhotoUrls = uploadResults
+        .filter(result => result !== null)
+        .map(result => result.secure_url);
 
-  // Update venue
+      if (newPhotoUrls.length > 0) {
+        updateData.photos = newPhotoUrls;
+      }
+    } catch (uploadError) {
+      console.error("Photo upload error:", uploadError);
+      throw new ApiError(500, "Failed to upload new photos");
+    }
+  }
+
   const updatedVenue = await Venue.findByIdAndUpdate(
     venueId,
     updateData,
     { new: true, runValidators: true }
   ).populate("owner", "fullName email");
 
-  return res.status(200).json(
-    new ApiResponse(200, updatedVenue, "Venue updated successfully")
-  );
+  return res.status(200).json({
+    success: true,
+    data: updatedVenue,
+    message: "Venue updated successfully"
+  });
 });
 
-// =================== UPLOAD VENUE IMAGES (Owner) ===================
+// =================== UPLOAD VENUE IMAGES ===================
 export const uploadVenueImages = asyncHandler(async (req, res) => {
   const { venueId } = req.params;
 
-  if (!venueId) {
-    throw new ApiError(400, "Venue ID is required");
-  }
-
   if (!req.files || req.files.length === 0) {
-    throw new ApiError(400, "No images uploaded");
+    throw new ApiError(400, "No images provided");
   }
 
-  // Check venue ownership
-  const venue = await Venue.findById(venueId);
-  if (!venue) {
-    throw new ApiError(404, "Venue not found");
-  }
+  try {
+    // Upload images to Cloudinary
+    const uploadPromises = req.files.map(file => uploadOnCloudinary(file.path));
+    const uploadResults = await Promise.all(uploadPromises);
+    
+    const photoUrls = uploadResults
+      .filter(result => result !== null)
+      .map(result => result.secure_url);
 
-  if (venue.owner.toString() !== req.user._id.toString() && req.user.role !== "admin") {
-    throw new ApiError(403, "You can only upload images to your own venues");
-  }
-
-  const uploadedImages = [];
-
-  // Upload each image to Cloudinary
-  for (const file of req.files) {
-    try {
-      const result = await uploadOnCloudinary(file.path, { folder: "venues" });
-      
-      if (result && result.secure_url) {
-        // Save image reference to database
-        const venueImage = await VenueImage.create({
-          venue: venueId,
-          imageUrl: result.secure_url
-        });
-        
-        uploadedImages.push(venueImage);
-      }
-
-      // Clean up local file
-      fs.unlinkSync(file.path);
-    } catch (error) {
-      console.error("Image upload error:", error);
-      // Clean up local file even if upload fails
-      if (fs.existsSync(file.path)) {
-        fs.unlinkSync(file.path);
-      }
+    if (photoUrls.length === 0) {
+      throw new ApiError(400, "Failed to upload any images");
     }
-  }
 
-  if (uploadedImages.length === 0) {
-    throw new ApiError(500, "Failed to upload any images");
-  }
+    // Update venue with new photos
+    const venue = await Venue.findByIdAndUpdate(
+      venueId,
+      { $push: { photos: { $each: photoUrls } } },
+      { new: true }
+    ).populate("owner", "fullName email");
 
-  return res.status(200).json(
-    new ApiResponse(200, { images: uploadedImages }, `${uploadedImages.length} images uploaded successfully`)
-  );
+    if (!venue) {
+      throw new ApiError(404, "Venue not found");
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: venue,
+      message: "Images uploaded successfully"
+    });
+  } catch (error) {
+    console.error("Image upload error:", error);
+    throw new ApiError(500, "Failed to upload images");
+  }
 });
 
-// =================== APPROVE VENUE (Admin) ===================
+// =================== ADMIN FUNCTIONS ===================
 export const approveVenue = asyncHandler(async (req, res) => {
   const { venueId } = req.params;
-  const { note } = req.body;
 
-  if (!venueId) {
-    throw new ApiError(400, "Venue ID is required");
-  }
+  const venue = await Venue.findByIdAndUpdate(
+    venueId,
+    { status: "approved" },
+    { new: true }
+  ).populate("owner", "fullName email");
 
-  // Check if user is admin
-  if (req.user.role !== "admin") {
-    throw new ApiError(403, "Only admins can approve venues");
-  }
-
-  // Find venue
-  const venue = await Venue.findById(venueId);
   if (!venue) {
     throw new ApiError(404, "Venue not found");
   }
 
-  if (venue.isApproved) {
-    throw new ApiError(400, "Venue is already approved");
-  }
-
-  // Update venue status
-  venue.isApproved = true;
-  await venue.save();
-
-  // Record admin action
-  await AdminAction.create({
-    admin: req.user._id,
-    venue: venueId,
-    action: "approve",
-    note: note || "Venue approved"
+  return res.status(200).json({
+    success: true,
+    data: venue,
+    message: "Venue approved successfully"
   });
-
-  return res.status(200).json(
-    new ApiResponse(200, venue, "Venue approved successfully")
-  );
 });
 
-// =================== REJECT VENUE (Admin) ===================
 export const rejectVenue = asyncHandler(async (req, res) => {
   const { venueId } = req.params;
-  const { note } = req.body;
 
-  if (!venueId) {
-    throw new ApiError(400, "Venue ID is required");
-  }
+  const venue = await Venue.findByIdAndUpdate(
+    venueId,
+    { status: "rejected" },
+    { new: true }
+  ).populate("owner", "fullName email");
 
-  if (!note) {
-    throw new ApiError(400, "Rejection note is required");
-  }
-
-  // Check if user is admin
-  if (req.user.role !== "admin") {
-    throw new ApiError(403, "Only admins can reject venues");
-  }
-
-  // Find venue
-  const venue = await Venue.findById(venueId);
   if (!venue) {
     throw new ApiError(404, "Venue not found");
   }
 
-  if (venue.isApproved) {
-    throw new ApiError(400, "Cannot reject an already approved venue");
-  }
-
-  // Record admin action
-  await AdminAction.create({
-    admin: req.user._id,
-    venue: venueId,
-    action: "reject",
-    note
+  return res.status(200).json({
+    success: true,
+    data: venue,
+    message: "Venue rejected successfully"
   });
-
-  return res.status(200).json(
-    new ApiResponse(200, {}, "Venue rejected successfully")
-  );
 });
 
-// =================== GET PENDING VENUES (Admin) ===================
 export const getPendingVenues = asyncHandler(async (req, res) => {
-  const {
-    page = 1,
-    limit = 10
-  } = req.query;
-
-  // Check if user is admin
-  if (req.user.role !== "admin") {
-    throw new ApiError(403, "Only admins can view pending venues");
-  }
-
-  // Calculate pagination
-  const skip = (parseInt(page) - 1) * parseInt(limit);
-
-  // Get pending venues
-  const pendingVenues = await Venue.find({ isApproved: false })
+  const venues = await Venue.find({ status: "pending" })
     .populate("owner", "fullName email")
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(parseInt(limit));
+    .sort({ createdAt: -1 });
 
-  // Get total count
-  const total = await Venue.countDocuments({ isApproved: false });
-
-  // Calculate total pages
-  const totalPages = Math.ceil(total / parseInt(limit));
-
-  return res.status(200).json(
-    new ApiResponse(200, {
-      venues: pendingVenues,
-      pagination: {
-        currentPage: parseInt(page),
-        totalPages,
-        total,
-        hasNext: parseInt(page) < totalPages,
-        hasPrev: parseInt(page) > 1
-      }
-    }, "Pending venues fetched successfully")
-  );
+  return res.status(200).json({
+    success: true,
+    count: venues.length,
+    data: venues
+  });
 }); 

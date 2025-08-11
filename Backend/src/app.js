@@ -30,7 +30,7 @@ app.use(morgan("dev"));
 
 // Routes
 app.use("/api/v1/auth", userRoutes); // Handles: register, login, guest-login, refresh-token, me, logout
-app.use("/api/v1/venues", venueRoutes); // Handles: venue CRUD, images, admin actions
+app.use("/api/v1/venue", venueRoutes); // Handles: venue CRUD, images, admin actions
 app.use("/api/v1/courts", courtRoutes); // Handles: court CRUD operations
 app.use("/api/v1", availabilityRoutes); // Handles: court availability management
 app.use("/api/v1/bookings", bookingRoutes); // Handles: booking operations

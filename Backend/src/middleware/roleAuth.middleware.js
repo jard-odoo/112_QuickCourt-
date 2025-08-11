@@ -47,7 +47,7 @@ export const requireVenueOwnership = asyncHandler(async (req, res, next) => {
 export const requireAdmin = requireRole(["admin"]);
 
 // Middleware to check if user is owner or admin
-export const requireOwnerOrAdmin = requireRole(["owner", "admin"]);
+export const requireOwnerOrAdmin = requireRole(["owner", "admin", "Facility Owner"]);
 
 // Middleware to check if user is owner
 export const requireOwner = requireRole(["owner"]); 

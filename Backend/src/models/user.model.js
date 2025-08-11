@@ -34,7 +34,7 @@ const UserSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["user", "admin", "guest", "owner"],
+      enum: ["user", "admin", "guest", "owner", "Facility Owner"],
       default: "user",
     },
     refreshToken: String,

@@ -1,6 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FaChartBar,  } from "react-icons/fa";
+import { 
+  FaChartBar, 
+  FaBuilding, 
+  FaTennisBall, 
+  FaClock, 
+  FaBookOpen, 
+  FaUsers, 
+  FaCog,
+  FaPlus
+} from "react-icons/fa";
+import HomeVenues from "../../Components/HomeVenues";
 
 export default function OwnerHome() {
   const dashboardItems = [
@@ -60,6 +70,14 @@ export default function OwnerHome() {
       bg: "bg-gradient-to-br from-gray-500 to-gray-700",
       hover: "hover:from-gray-600 hover:to-gray-800"
     },
+    {
+      to: "/post-venue",
+      label: "Post New Venue",
+      icon: <FaPlus className="text-3xl" />,
+      description: "Create and post a new sports venue for the community.",
+      bg: "bg-gradient-to-br from-emerald-500 to-emerald-700",
+      hover: "hover:from-emerald-600 hover:to-emerald-800"
+    },
   ];
 
   return (
@@ -74,7 +92,7 @@ export default function OwnerHome() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {dashboardItems.map(({ to, label, icon, description, bg, hover }) => (
             <Link
               key={to}
@@ -83,15 +101,20 @@ export default function OwnerHome() {
             >
               <div className="flex items-center space-x-4">
                 {icon}
-                <h2 className="text-3xl font-bold">{label}</h2>
+                <h2 className="text-2xl font-bold">{label}</h2>
               </div>
               <p className="text-lg opacity-90">{description}</p>
             </Link>
           ))}
         </div>
 
+        {/* Venues Section */}
+        <div className="mt-20">
+          <HomeVenues />
+        </div>
+
         <div className="mt-20 text-center text-gray-400 dark:text-gray-600 text-sm">
-          <p>&copy; {new Date().getFullYear()} Your Company Name. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} QuickCourt. All rights reserved.</p>
         </div>
       </div>
     </section>

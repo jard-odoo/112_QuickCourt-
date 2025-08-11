@@ -187,23 +187,23 @@ export default function Venues() {
                 className="bg-white dark:bg-black border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg overflow-hidden flex flex-col"
               >
                 <img
-                  src={v.images?.[0] || "https://source.unsplash.com/400x250/?stadium"}
+                  src={v.photos?.[0] || "https://source.unsplash.com/400x250/?stadium"}
                   alt={v.name}
                   className="h-40 object-cover w-full"
                 />
                 <div className="p-5 flex flex-col flex-1">
                   <h3 className="font-bold text-lg mb-1">{v.name}</h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
-                    {v.location || v.address}
+                    {v.location}
                   </p>
                   <div className="mb-2 text-yellow-400 font-semibold">
-                    ★ {v.rating || v.avgRating || "-"}
+                    ★ {v.rating || "-"}
                   </div>
                   <div className="mb-4 text-sm font-medium">
-                    Sport: {v.sports?.join(", ") || v.sport || "-"}
+                    Sport: {v.sports_supported?.join(", ") || "-"}
                   </div>
                   <div className="mb-4 text-sm font-medium">
-                    Price: ₹{v.pricePerHour || v.price || "-"}
+                    Price: ₹{v.price_per_hour || "-"}
                   </div>
                   <div className="mt-auto">
                     <button className="w-full bg-black text-white dark:bg-white dark:text-black py-2 rounded hover:opacity-90">

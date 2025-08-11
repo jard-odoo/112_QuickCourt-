@@ -20,6 +20,7 @@ import ErrorBoundary from "./Components/ErrorBoundary";
 import { useAuth } from "./context/AuthContex";
 import Documentation from "./pages/Documentation";
 import Venues from "./pages/Venues";
+import VenuePostingForm from "./Components/VenuePostingForm";
 // New pages
 import SingleVenue from "./pages/SingleVenue";
 import Booking from "./pages/Booking";
@@ -91,6 +92,7 @@ function App() {
         <Route path="/Documentation" element={<Documentation />} />
         <Route path="/venues" element={<Venues />} />
         <Route path="/venue/:venueId" element={<SingleVenue />} />
+        <Route path="/post-venue" element={<ProtectedRoute><VenuePostingForm /></ProtectedRoute>} />
         <Route path="/booking" element={<ProtectedRoute><Booking /></ProtectedRoute>} />
         <Route path="/mybookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
 

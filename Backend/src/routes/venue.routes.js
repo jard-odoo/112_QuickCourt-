@@ -8,7 +8,8 @@ import {
   approveVenue,
   rejectVenue,
   getPendingVenues,
-  uploadVenueImagesMiddleware
+  uploadVenueImagesMiddleware,
+  getHomeVenues
 } from "../controllers/venue.controller.js";
 import { verifyJWT } from "../middleware/auth.middleware.js";
 import { requireAdmin, requireOwnerOrAdmin, requireVenueOwnership } from "../middleware/roleAuth.middleware.js";
@@ -16,6 +17,9 @@ import { requireAdmin, requireOwnerOrAdmin, requireVenueOwnership } from "../mid
 const router = Router();
 
 // =================== PUBLIC ROUTES ===================
+// Home route - Get approved venues for home page
+router.get("/home", getHomeVenues);
+
 // Get all venues (with search, filter, pagination)
 router.get("/", getVenues);
 
@@ -26,8 +30,8 @@ router.get("/:venueId", getVenueById);
 // All routes below require authentication
 router.use(verifyJWT);
 
-// Create venue (Owner/Admin only)
-router.post("/", requireOwnerOrAdmin, createVenue);
+// Create venue (Facility Owner/Admin only) - with photo upload
+router.post("/", requireOwnerOrAdmin, uploadVenueImagesMiddleware, createVenue);
 
 // Update venue (Owner/Admin only)
 router.put("/:venueId", requireVenueOwnership, updateVenue);
