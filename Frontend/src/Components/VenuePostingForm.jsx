@@ -39,7 +39,7 @@ export default function VenuePostingForm() {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    location: "",
+    location: "",             // only location, no city/state/address
     sports_supported: [],
     price_per_hour: "",
     amenities: []
@@ -47,11 +47,8 @@ export default function VenuePostingForm() {
   const [photos, setPhotos] = useState([]);
   const [photoPreviews, setPhotoPreviews] = useState([]);
 
-  // Debug: Monitor form state changes
   useEffect(() => {
     console.log("Form state updated:", formData);
-    console.log("Sports count:", formData.sports_supported.length);
-    console.log("Sports array:", formData.sports_supported);
   }, [formData]);
 
   const handleInputChange = (e) => {
@@ -63,12 +60,10 @@ export default function VenuePostingForm() {
   };
 
   const handleSportsChange = (sport) => {
-    console.log("Sports change triggered for:", sport);
     setFormData(prev => {
       const newSports = prev.sports_supported.includes(sport)
         ? prev.sports_supported.filter(s => s !== sport)
         : [...prev.sports_supported, sport];
-      console.log("New sports array:", newSports);
       return {
         ...prev,
         sports_supported: newSports
@@ -77,12 +72,10 @@ export default function VenuePostingForm() {
   };
 
   const handleAmenitiesChange = (amenity) => {
-    console.log("Amenities change triggered for:", amenity);
     setFormData(prev => {
       const newAmenities = prev.amenities.includes(amenity)
         ? prev.amenities.filter(a => a !== amenity)
         : [...prev.amenities, amenity];
-      console.log("New amenities array:", newAmenities);
       return {
         ...prev,
         amenities: newAmenities
@@ -92,8 +85,7 @@ export default function VenuePostingForm() {
 
   const handlePhotoChange = (e) => {
     const files = Array.from(e.target.files);
-    
-    // Validate file types
+
     const validFiles = files.filter(file => {
       const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
       if (!validTypes.includes(file.type)) {
@@ -103,7 +95,6 @@ export default function VenuePostingForm() {
       return true;
     });
 
-    // Validate file size (10MB limit)
     const sizeValidFiles = validFiles.filter(file => {
       if (file.size > 10 * 1024 * 1024) {
         toast.error(`${file.name} is too large. Maximum size is 10MB.`);
@@ -119,7 +110,6 @@ export default function VenuePostingForm() {
 
     setPhotos(prev => [...prev, ...sizeValidFiles]);
 
-    // Create previews
     sizeValidFiles.forEach(file => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -136,8 +126,8 @@ export default function VenuePostingForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Validation
+
+    // Validations
     if (!formData.name.trim()) {
       toast.error("Venue name is required");
       return;
@@ -150,70 +140,41 @@ export default function VenuePostingForm() {
       toast.error("Location is required");
       return;
     }
-    console.log("Sports selected:", formData.sports_supported);
-    
-    // Enhanced sports validation
     if (!formData.sports_supported || formData.sports_supported.length === 0) {
       toast.error("Please select at least one sport");
-      return;
-    }
-    
-    // Validate that selected sports are not empty strings
-    const validSports = formData.sports_supported.filter(sport => sport && sport.trim());
-    if (validSports.length === 0) {
-      toast.error("Please select at least one valid sport");
       return;
     }
     if (!formData.price_per_hour || parseFloat(formData.price_per_hour) <= 0) {
       toast.error("Valid price per hour is required");
       return;
     }
-    // Photos are now optional for testing
     if (photos.length === 0) {
-      console.log("No photos selected, will use placeholder");
+      toast.error("Please upload at least one photo");
+      return;
     }
 
     setIsSubmitting(true);
 
     try {
       const formDataToSend = new FormData();
-      
-      // Add text fields with proper array handling
+
       Object.keys(formData).forEach(key => {
         if (key === 'sports_supported' || key === 'amenities') {
-          // Ensure arrays are properly handled
           if (Array.isArray(formData[key]) && formData[key].length > 0) {
-            console.log(`Adding ${key} array:`, formData[key]);
             formData[key].forEach(item => {
               if (item && item.trim()) {
-                console.log(`Appending ${key}:`, item.trim());
                 formDataToSend.append(key, item.trim());
               }
             });
-          } else {
-            console.log(`Skipping empty ${key} array:`, formData[key]);
           }
         } else {
-          console.log(`Adding ${key}:`, formData[key]);
           formDataToSend.append(key, formData[key]);
         }
       });
 
-      // Debug: Log what's being sent
-      console.log("Form data being sent:", formData);
-      console.log("Sports array being sent:", formData.sports_supported);
-      console.log("Amenities array being sent:", formData.amenities);
-      console.log("FormData contents:");
-      for (let [key, value] of formDataToSend.entries()) {
-        console.log(key + ': ' + value);
-      }
-
-      // Add photos if any
-      if (photos.length > 0) {
-        photos.forEach(photo => {
-          formDataToSend.append('photos', photo);
-        });
-      }
+      photos.forEach(photo => {
+        formDataToSend.append('photos', photo);
+      });
 
       const response = await axios.post('/api/v1/venue', formDataToSend, {
         headers: {
@@ -234,43 +195,13 @@ export default function VenuePostingForm() {
 
   return (
     <div className={`min-h-screen py-8 px-4 ${theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
-      {/* Debug Component */}
       <FormDebug formData={formData} photos={photos} />
-      
       <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold mb-4">Post a New Venue</h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400">
-            Share your sports facility with the community
-          </p>
-        </div>
-
+        <h1 className="text-4xl font-bold mb-6 text-center">Post a New Venue</h1>
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Form Status Indicator */}
-          <div className={`p-4 rounded-lg ${
-            formData.sports_supported.length > 0 
-              ? 'bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800' 
-              : 'bg-yellow-50 border border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-800'
-          }`}>
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">
-                {formData.sports_supported.length > 0 
-                  ? `✅ ${formData.sports_supported.length} sport(s) selected` 
-                  : '⚠️ No sports selected yet'
-                }
-              </span>
-              <span className="text-xs text-gray-500">
-                {formData.sports_supported.length > 0 
-                  ? 'Ready to submit' 
-                  : 'Please select at least one sport'
-                }
-              </span>
-            </div>
-          </div>
-          {/* Basic Information */}
+          {/* Basic Info */}
           <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} shadow-lg`}>
             <h2 className="text-2xl font-semibold mb-4">Basic Information</h2>
-            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-2">Venue Name *</label>
@@ -280,9 +211,7 @@ export default function VenuePostingForm() {
                   value={formData.name}
                   onChange={handleInputChange}
                   className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
-                    theme === 'dark' 
-                      ? 'bg-gray-700 border-gray-600 text-white' 
-                      : 'bg-white border-gray-300 text-gray-900'
+                    theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                   }`}
                   placeholder="Enter venue name"
                   required
@@ -299,9 +228,7 @@ export default function VenuePostingForm() {
                   min="0"
                   step="0.01"
                   className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
-                    theme === 'dark' 
-                      ? 'bg-gray-700 border-gray-600 text-white' 
-                      : 'bg-white border-gray-300 text-gray-900'
+                    theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                   }`}
                   placeholder="0.00"
                   required
@@ -317,11 +244,9 @@ export default function VenuePostingForm() {
                 value={formData.location}
                 onChange={handleInputChange}
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
-                  theme === 'dark' 
-                    ? 'bg-gray-700 border-gray-600 text-white' 
-                    : 'bg-white border-gray-300 text-gray-900'
+                  theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                 }`}
-                placeholder="Enter venue location (e.g., City, State)"
+                placeholder="Enter location (e.g., City or Area)"
                 required
               />
             </div>
@@ -334,9 +259,7 @@ export default function VenuePostingForm() {
                 onChange={handleInputChange}
                 rows="4"
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
-                  theme === 'dark' 
-                    ? 'bg-gray-700 border-gray-600 text-white' 
-                    : 'bg-white border-gray-300 text-gray-900'
+                  theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                 }`}
                 placeholder="Describe your venue, facilities, and what makes it special..."
                 required
@@ -347,7 +270,6 @@ export default function VenuePostingForm() {
           {/* Sports & Amenities */}
           <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} shadow-lg`}>
             <h2 className="text-2xl font-semibold mb-4">Sports & Amenities</h2>
-            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium mb-3">
@@ -356,7 +278,7 @@ export default function VenuePostingForm() {
                     ({formData.sports_supported.length} selected)
                   </span>
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
                   {sportsOptions.map(sport => {
                     const isSelected = formData.sports_supported.includes(sport);
                     return (
@@ -393,7 +315,7 @@ export default function VenuePostingForm() {
                     ({formData.amenities.length} selected)
                   </span>
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
                   {amenitiesOptions.map(amenity => {
                     const isSelected = formData.amenities.includes(amenity);
                     return (
@@ -422,27 +344,9 @@ export default function VenuePostingForm() {
             </div>
           </div>
 
-          {/* Form Summary */}
-          <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} shadow-lg`}>
-            <h2 className="text-2xl font-semibold mb-4">Form Summary</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div>
-                <p><strong>Venue Name:</strong> {formData.name || 'Not provided'}</p>
-                <p><strong>Location:</strong> {formData.location || 'Not provided'}</p>
-                <p><strong>Price per Hour:</strong> ₹{formData.price_per_hour || 'Not provided'}</p>
-              </div>
-              <div>
-                <p><strong>Sports Supported:</strong> {formData.sports_supported.length > 0 ? formData.sports_supported.join(', ') : 'None selected'}</p>
-                <p><strong>Amenities:</strong> {formData.amenities.length > 0 ? formData.amenities.map(a => a.replace('_', ' ')).join(', ') : 'None selected'}</p>
-                <p><strong>Photos:</strong> {photos.length} selected</p>
-              </div>
-            </div>
-          </div>
-
           {/* Photos */}
           <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} shadow-lg`}>
-            <h2 className="text-2xl font-semibold mb-4">Photos (Optional)</h2>
-            
+            <h2 className="text-2xl font-semibold mb-4">Photos *</h2>
             <div className="mb-4">
               <label className="block text-sm font-medium mb-2">Upload Photos</label>
               <input
@@ -451,13 +355,12 @@ export default function VenuePostingForm() {
                 accept="image/jpeg,image/jpg,image/png,image/webp"
                 onChange={handlePhotoChange}
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
-                  theme === 'dark' 
-                    ? 'bg-gray-700 border-gray-600 text-white' 
-                    : 'bg-white border-gray-300 text-gray-900'
+                  theme === 'dark' ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-900'
                 }`}
+                required
               />
               <p className="text-sm text-gray-500 mt-1">
-                Maximum 10 photos. Supported formats: JPG, PNG, WebP. Max size: 10MB each. Photos are optional.
+                Maximum 10 photos. Supported formats: JPG, PNG, WebP. Max size: 10MB each.
               </p>
             </div>
 
@@ -468,14 +371,15 @@ export default function VenuePostingForm() {
                     <img
                       src={photo.preview}
                       alt={`Preview ${index + 1}`}
-                      className="w-full h-32 object-cover rounded-lg"
+                      className="rounded-lg object-cover w-full h-32"
                     />
                     <button
                       type="button"
                       onClick={() => removePhoto(index)}
-                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600"
+                      className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 hover:bg-red-700 transition"
+                      aria-label="Remove photo"
                     >
-                      ×
+                      &times;
                     </button>
                   </div>
                 ))}
@@ -483,23 +387,16 @@ export default function VenuePostingForm() {
             )}
           </div>
 
-          {/* Submit Button */}
-          <div className="flex justify-center">
+          {/* Submit */}
+          <div className="text-center">
             <button
               type="submit"
-              disabled={isSubmitting || formData.sports_supported.length === 0}
-              className={`px-8 py-3 rounded-lg font-semibold text-lg transition-colors ${
-                isSubmitting || formData.sports_supported.length === 0
-                  ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-blue-600 hover:bg-blue-700 text-white'
+              disabled={isSubmitting}
+              className={`inline-block px-6 py-3 rounded-lg text-white font-semibold transition ${
+                isSubmitting ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'
               }`}
             >
-              {isSubmitting 
-                ? 'Posting Venue...' 
-                : formData.sports_supported.length === 0 
-                  ? 'Select Sports to Continue' 
-                  : 'Post Venue'
-              }
+              {isSubmitting ? "Submitting..." : "Post Venue"}
             </button>
           </div>
         </form>
