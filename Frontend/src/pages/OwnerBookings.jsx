@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContex";
+import { useAuth } from "../context/AuthContex.jsx";
 import { useTheme } from "../context/ThemeContext";
 import axios from "../axios";
-import { FaCalendarAlt, FaClock, FaUser, FaMapMarkerAlt, FaCheckCircle, FaTimesCircle, FaClock as FaClockIcon, FaCreditCard, FaFilter, FaRefresh } from "react-icons/fa";
+import { FaCalendarAlt, FaClock, FaUser, FaMapMarkerAlt, FaCheckCircle, FaTimesCircle, FaClock as FaClockIcon, FaCreditCard, FaFilter, FaSync } from "react-icons/fa";
 
 export default function OwnerBookings() {
   const { currentUser } = useAuth();
@@ -373,7 +373,7 @@ export default function OwnerBookings() {
                 onClick={fetchBookings}
                 className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
               >
-                <FaRefresh />
+                <FaSync />
                 <span>Refresh</span>
               </button>
             </div>

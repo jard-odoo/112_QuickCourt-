@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import { 
   FaChartBar, 
   FaBuilding, 
-  FaTennisBall, 
   FaClock, 
   FaBookOpen, 
   FaUsers, 
   FaCog,
   FaPlus
 } from "react-icons/fa";
+import { GiTennisBall } from "react-icons/gi"; // Correct tennis ball icon
 import HomeVenues from "../../Components/HomeVenues";
 
 export default function OwnerHome() {
@@ -33,7 +33,7 @@ export default function OwnerHome() {
     {
       to: "/owner/court-management",
       label: "Court Management",
-      icon: <FaTennisBall className="text-3xl" />,
+      icon: <GiTennisBall className="text-3xl" />, // Fixed icon here
       description: "Add, edit, or remove courts and manage their availability.",
       bg: "bg-gradient-to-br from-green-500 to-green-700",
       hover: "hover:from-green-600 hover:to-green-800"
