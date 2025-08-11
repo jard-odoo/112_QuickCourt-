@@ -34,6 +34,15 @@ import FacilityApproval from "./pages/FacilityApproval";
 import UserManagement from "./pages/UserManagement";
 import Reports from "./pages/Reports";
 import AdminProfile from "./pages/AdminProfile";
+import React from "react";
+
+function GlobalSpinner() {
+  return (
+    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
+      <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+    </div>
+  );
+}
 
 function App() {
   const { currentUser, authLoading } = useAuth();
@@ -43,7 +52,8 @@ function App() {
   const pagesWithoutNavbar = ["/", "/login", "/signup", "/test", "/Documentation"];
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary fallback={<div className="flex items-center justify-center min-h-screen text-red-600 text-xl">Something went wrong. Please refresh the page.</div>}>
+      {authLoading && <GlobalSpinner />}
       {!pagesWithoutNavbar.includes(location.pathname) && <Navbar />}
 
       <Routes>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useTheme } from "../context/ThemeContext";
 import ThemeToggle from "../Components/ThemeToggle";
 import axios from "../axios";
+import { toast } from "react-toastify";
 
 const sportsOptions = [
   "Football",
@@ -10,6 +11,20 @@ const sportsOptions = [
   "Basketball",
   "Badminton",
 ];
+
+function VenueSkeleton() {
+  return (
+    <div className="min-w-[280px] max-w-[280px] bg-gray-100 dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 flex-shrink-0 animate-pulse">
+      <div className="h-40 w-full bg-gray-200 dark:bg-gray-700 rounded-t-xl" />
+      <div className="p-5">
+        <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-2/3 mb-2" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2 mb-2" />
+        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/3 mb-4" />
+        <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded w-full" />
+      </div>
+    </div>
+  );
+}
 
 export default function Venues() {
   const { theme } = useTheme();
@@ -21,7 +36,6 @@ export default function Venues() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Fetch venues from backend
   useEffect(() => {
     const fetchVenues = async () => {
       setLoading(true);
@@ -42,6 +56,7 @@ export default function Venues() {
         setVenues((res.data.data || []).filter(v => v.status === 'approved'));
       } catch (err) {
         setError(err.response?.data?.message || "Failed to load venues");
+        toast.error(err.response?.data?.message || "Failed to load venues");
       } finally {
         setLoading(false);
       }
@@ -162,7 +177,7 @@ export default function Venues() {
         {/* Main Venue Cards */}
         <main className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {loading ? (
-            <p className="col-span-full text-center text-gray-500 dark:text-gray-400">Loading venues...</p>
+            Array.from({ length: 6 }).map((_, i) => <VenueSkeleton key={i} />)
           ) : error ? (
             <p className="col-span-full text-center text-red-500">{error}</p>
           ) : venues.length > 0 ? (

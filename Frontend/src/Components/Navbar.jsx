@@ -110,7 +110,29 @@ export default function Navbar({ unreadCount = 0 }) {
 
         {/* Desktop Nav */}
         <div className={"hidden md:flex items-center space-x-8 text-sm font-medium " + (theme === "dark" ? "text-white/80" : "text-black/80") }>
-          <Link to="/" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Home</Link>
+          <Link to="/home" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Home</Link>
+          {currentUser && currentUser.role === "user" && (
+            <>
+              <Link to="/venues" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Venues</Link>
+              <Link to="/mybookings" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>My Bookings</Link>
+            </>
+          )}
+          {currentUser && currentUser.role === "owner" && (
+            <>
+              <Link to="/owner/dashboard" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Owner Dashboard</Link>
+              <Link to="/owner/facility-management" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Facility Management</Link>
+              <Link to="/owner/court-management" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Court Management</Link>
+              <Link to="/owner/bookings" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Bookings</Link>
+            </>
+          )}
+          {currentUser && currentUser.role === "admin" && (
+            <>
+              <Link to="/admin/dashboard" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Admin Dashboard</Link>
+              <Link to="/admin/facility-approval" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Facility Approval</Link>
+              <Link to="/admin/user-management" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>User Management</Link>
+              <Link to="/admin/reports" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Reports</Link>
+            </>
+          )}
         </div>
 
         {/* Right Side */}
@@ -182,7 +204,29 @@ export default function Navbar({ unreadCount = 0 }) {
       {/* Mobile Menu */}
       {menuOpen && (
         <div className={"md:hidden flex flex-col items-center py-4 space-y-4 text-sm font-medium backdrop-blur-2xl " + (theme === "dark" ? "bg-black text-white border-white/10" : "bg-white text-black border-black/10") }>
-          <Link to="/" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Home</Link>
+          <Link to="/home" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Home</Link>
+          {currentUser && currentUser.role === "user" && (
+            <>
+              <Link to="/venues" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Venues</Link>
+              <Link to="/mybookings" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>My Bookings</Link>
+            </>
+          )}
+          {currentUser && currentUser.role === "owner" && (
+            <>
+              <Link to="/owner/dashboard" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Owner Dashboard</Link>
+              <Link to="/owner/facility-management" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Facility Management</Link>
+              <Link to="/owner/court-management" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Court Management</Link>
+              <Link to="/owner/bookings" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Bookings</Link>
+            </>
+          )}
+          {currentUser && currentUser.role === "admin" && (
+            <>
+              <Link to="/admin/dashboard" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Admin Dashboard</Link>
+              <Link to="/admin/facility-approval" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Facility Approval</Link>
+              <Link to="/admin/user-management" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>User Management</Link>
+              <Link to="/admin/reports" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Reports</Link>
+            </>
+          )}
           {!currentUser && (
             <>
               <Link to="/login" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Login</Link>
