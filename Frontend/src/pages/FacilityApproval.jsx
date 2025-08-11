@@ -15,7 +15,9 @@ export default function FacilityApproval() {
         const res = await axios.get("/api/v1/venue/admin/pending");
         setPending(res.data.data || []);
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to load pending venues");
+        setError(
+          err.response?.data?.message || "Failed to load pending venues"
+        );
       } finally {
         setLoading(false);
       }
@@ -28,45 +30,64 @@ export default function FacilityApproval() {
     try {
       await axios.patch(`/api/v1/venue/${venueId}/${action}`);
       setPending((prev) => prev.filter((v) => v._id !== venueId));
-    } catch (err) {
-      alert(err.response?.data?.message || `Failed to ${action} venue`);
+    } catch {
+      alert(`Failed to ${action} venue`);
     } finally {
       setActionLoading("");
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Loading pending venues...</div>;
-  if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
-
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-4">Facility Approval</h1>
-      {pending.length === 0 ? (
-        <div>No pending venues.</div>
-      ) : (
-        <div className="space-y-4">
-          {pending.map((venue) => (
-            <div key={venue._id} className="border rounded-lg p-4">
-              <div className="font-bold">{venue.name}</div>
-              <div>{venue.address}</div>
-              <div>{venue.description}</div>
-              <div className="flex gap-2 mt-2">
-                <button className="bg-green-600 text-white px-3 py-1 rounded" onClick={() => handleAction(venue._id, "approve")}
-                  disabled={actionLoading === venue._id + "approve"}>{actionLoading === venue._id + "approve" ? "Approving..." : "Approve"}</button>
-                <button className="bg-red-600 text-white px-3 py-1 rounded" onClick={() => handleAction(venue._id, "reject")}
-                  disabled={actionLoading === venue._id + "reject"}>{actionLoading === venue._id + "reject" ? "Rejecting..." : "Reject"}</button>
-              </div>
-              {venue.images && venue.images.length > 0 && (
-                <div className="flex gap-2 mt-2">
-                  {venue.images.map((img, idx) => (
-                    <img key={idx} src={img} alt="Venue" className="h-16 rounded" />
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
+    <div className="bg-black min-h-screen flex flex-col text-white">
+      <header className="px-8 py-5 bg-white/10 backdrop-blur-lg border-b border-white/20 shadow-md">
+        <div className="max-w-6xl mx-auto text-2xl font-bold">
+          🏟 Facility Approval
         </div>
-      )}
+      </header>
+
+      <main className="flex-grow px-6 md:px-10 py-10 max-w-6xl mx-auto w-full space-y-6">
+        {loading ? (
+          <p className="text-gray-300">Loading pending facilities...</p>
+        ) : error ? (
+          <p className="text-red-400">{error}</p>
+        ) : pending.length === 0 ? (
+          <p className="text-gray-400">No pending facilities found.</p>
+        ) : (
+          <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 shadow-lg space-y-4">
+            {pending.map((venue) => (
+              <div
+                key={venue._id}
+                className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-white/10 pb-3 last:border-none"
+              >
+                <div>
+                  <h3 className="text-lg font-semibold">{venue.name}</h3>
+                  <p className="text-gray-300">{venue.address}</p>
+                </div>
+                <div className="mt-3 md:mt-0 space-x-3">
+                  <button
+                    onClick={() => handleAction(venue._id, "approve")}
+                    disabled={actionLoading === venue._id + "approve"}
+                    className="bg-green-500 hover:bg-green-600 px-4 py-1 rounded"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    onClick={() => handleAction(venue._id, "reject")}
+                    disabled={actionLoading === venue._id + "reject"}
+                    className="bg-red-500 hover:bg-red-600 px-4 py-1 rounded"
+                  >
+                    Reject
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+
+      <footer className="px-6 py-4 bg-white/10 backdrop-blur-lg border-t border-white/20 text-center text-gray-400 text-sm">
+        © {new Date().getFullYear()} QuickCourt. All rights reserved.
+      </footer>
     </div>
   );
 }

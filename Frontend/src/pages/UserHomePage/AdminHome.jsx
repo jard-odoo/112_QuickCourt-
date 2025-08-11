@@ -1,88 +1,92 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FaChartLine, FaCheckCircle, FaUserShield, FaExclamationTriangle, FaUserCog, FaCogs } from "react-icons/fa";
+import {
+  FaChartLine,
+  FaCheckCircle,
+  FaUserShield,
+  FaExclamationTriangle,
+  FaUserCog,
+  FaCogs,
+} from "react-icons/fa";
 
 export default function AdminHome() {
   const adminItems = [
     {
       to: "/admin/dashboard",
       label: "Global Stats & Analytics",
-      icon: <FaChartLine className="text-3xl text-blue-300" />,
-      description: "Monitor platform-wide KPIs, user activity, and performance metrics.",
-      bg: "bg-gray-800",
-      hover: "hover:bg-gray-900"
+      icon: <FaChartLine className="text-3xl text-white mb-3" />,
+      description:
+        "Monitor platform-wide KPIs, user activity, and performance metrics.",
     },
     {
       to: "/admin/facility-approval",
       label: "Facility & Owner Approval",
-      icon: <FaCheckCircle className="text-3xl text-green-300" />,
-      description: "Review and approve new facility registrations and owner profiles.",
-      bg: "bg-gray-800",
-      hover: "hover:bg-gray-900"
+      icon: <FaCheckCircle className="text-3xl text-white mb-3" />,
+      description:
+        "Review and approve new facility registrations and owner profiles.",
     },
     {
       to: "/admin/user-management",
       label: "User Management",
-      icon: <FaUserShield className="text-3xl text-yellow-300" />,
-      description: "Manage and moderate all user accounts, including owners and players.",
-      bg: "bg-gray-800",
-      hover: "hover:bg-gray-900"
+      icon: <FaUserShield className="text-3xl text-white mb-3" />,
+      description:
+        "Manage and moderate all user accounts, including owners and players.",
     },
     {
       to: "/admin/reports",
       label: "Reports & Moderation",
-      icon: <FaExclamationTriangle className="text-3xl text-red-300" />,
-      description: "Handle reported issues, content moderation, and dispute resolutions.",
-      bg: "bg-gray-800",
-      hover: "hover:bg-gray-900"
+      icon: <FaExclamationTriangle className="text-3xl text-white mb-3" />,
+      description:
+        "Handle reported issues, content moderation, and dispute resolutions.",
     },
     {
       to: "/admin/settings",
       label: "System Settings",
-      icon: <FaCogs className="text-3xl text-purple-300" />,
-      description: "Configure platform settings, features, and system-wide parameters.",
-      bg: "bg-gray-800",
-      hover: "hover:bg-gray-900"
+      icon: <FaCogs className="text-3xl text-white mb-3" />,
+      description:
+        "Configure platform settings, features, and system-wide parameters.",
     },
     {
       to: "/admin/profile",
       label: "Admin Profile",
-      icon: <FaUserCog className="text-3xl text-gray-300" />,
+      icon: <FaUserCog className="text-3xl text-white mb-3" />,
       description: "Update your administrator profile and security settings.",
-      bg: "bg-gray-800",
-      hover: "hover:bg-gray-900"
     },
   ];
 
   return (
-    <section className="min-h-screen bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl md:text-6xl font-extrabold text-blue-400 mb-4 tracking-tight">
-            Admin Control Panel
-          </h1>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Your central hub for managing all aspects of the platform.
-            Use the tools below to maintain a healthy and secure ecosystem.
-          </p>
+    <div className="bg-black min-h-screen flex flex-col text-white">
+      {/* HEADER */}
+      <header className="w-full px-8 py-5 bg-white/10 backdrop-blur-lg border-b border-white/20 shadow-md">
+        <div className="max-w-6xl mx-auto text-2xl font-bold">
+          ⚙️ Admin Control Panel
         </div>
+      </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {adminItems.map(({ to, label, icon, description, bg, hover }) => (
+      {/* MAIN */}
+      <main className="flex-grow px-6 md:px-10 py-10 max-w-6xl mx-auto w-full">
+        <p className="text-gray-300 mb-8">
+          Your central hub for managing all aspects of the platform.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {adminItems.map((item, idx) => (
             <Link
-              key={to}
-              to={to}
-              className={`p-8 rounded-xl font-semibold shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-2 flex flex-col items-start space-y-4 ${bg} ${hover}`}
+              to={item.to}
+              key={idx}
+              className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 text-center hover:bg-white/20 shadow-lg transition"
             >
-              <div className="flex items-center space-x-4">
-                {icon}
-                <h2 className="text-2xl font-bold">{label}</h2>
-              </div>
-              <p className="text-base text-gray-400">{description}</p>
+              {item.icon}
+              <h3 className="text-lg font-semibold mb-2">{item.label}</h3>
+              <p className="text-gray-300 text-sm">{item.description}</p>
             </Link>
           ))}
         </div>
-      </div>
-    </section>
+      </main>
+
+      {/* FOOTER */}
+      <footer className="w-full px-6 py-4 bg-white/10 backdrop-blur-lg border-t border-white/20 text-center text-gray-400 text-sm">
+        © {new Date().getFullYear()} QuickCourt. All rights reserved.
+      </footer>
+    </div>
   );
 }

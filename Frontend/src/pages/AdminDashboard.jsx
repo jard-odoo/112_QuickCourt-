@@ -25,52 +25,101 @@ export default function AdminDashboard() {
     fetchStats();
   }, []);
 
-  if (loading) return <div className="p-8 text-center">Loading dashboard...</div>;
-  if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
+  if (loading)
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-black text-gray-200 text-lg">
+        Loading dashboard...
+      </div>
+    );
+  if (error)
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-black text-red-400 text-lg">
+        {error}
+      </div>
+    );
 
   return (
-    <div className="max-w-5xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-4">Admin Dashboard</h1>
-      {stats ? (
-        <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-blue-100 p-4 rounded-lg text-center">
-              <div className="text-2xl font-bold">{stats.totalUsers}</div>
-              <div>Total Users</div>
-            </div>
-            <div className="bg-green-100 p-4 rounded-lg text-center">
-              <div className="text-2xl font-bold">{stats.totalOwners}</div>
-              <div>Total Facility Owners</div>
-            </div>
-            <div className="bg-yellow-100 p-4 rounded-lg text-center">
-              <div className="text-2xl font-bold">{stats.totalBookings}</div>
-              <div>Total Bookings</div>
-            </div>
-            <div className="bg-purple-100 p-4 rounded-lg text-center">
-              <div className="text-2xl font-bold">{stats.totalActiveCourts}</div>
-              <div>Active Courts</div>
-            </div>
-          </div>
-          <div className="mb-8">
-            <h2 className="text-xl font-semibold mb-2">Booking Activity & Trends</h2>
-            <div className="bg-white border rounded-lg p-4">(Charts Placeholder)</div>
-          </div>
-          <div className="mb-8">
-            <h2 className="text-xl font-semibold mb-2">Most Active Sports</h2>
-            <div className="bg-white border rounded-lg p-4">
-              {analytics && analytics.length > 0 ? (
-                <ul>
-                  {analytics.map((sport, idx) => (
-                    <li key={idx}>{sport.name}: {sport.count} bookings</li>
-                  ))}
-                </ul>
-              ) : "No analytics data."}
-            </div>
-          </div>
-        </>
-      ) : (
-        <div>No dashboard data available.</div>
-      )}
+    <div className="bg-black min-h-screen flex flex-col text-white font-sans">
+      {/* HEADER */}
+      <header className="w-full px-8 py-5 bg-white/10 backdrop-blur-lg border-b border-white/20 shadow-md">
+       
+      </header>
+
+      {/* MAIN CONTENT */}
+      <main className="flex-grow px-6 md:px-10 py-10 max-w-6xl mx-auto w-full space-y-12">
+        {stats ? (
+          <>
+            {/* Stats Cards */}
+            <section>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                {[
+                  { label: "Total Users", value: stats.totalUsers },
+                  { label: "Facility Owners", value: stats.totalOwners },
+                  { label: "Total Bookings", value: stats.totalBookings },
+                  { label: "Active Courts", value: stats.totalActiveCourts },
+                ].map(({ label, value }, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 text-center shadow-lg hover:shadow-2xl transition-all"
+                  >
+                    <div className="text-4xl font-extrabold text-white">{value}</div>
+                    <div className="text-gray-300 mt-2 text-sm uppercase tracking-wide">
+                      {label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Trends */}
+            <section>
+              <h2 className="text-2xl font-semibold mb-4 text-gray-200">
+                Booking Activity & Trends
+              </h2>
+              <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 text-gray-300 italic shadow-lg min-h-[200px] flex items-center justify-center">
+                (Charts Placeholder)
+              </div>
+            </section>
+
+            {/* Analytics */}
+            <section>
+              <h2 className="text-2xl font-semibold mb-4 text-gray-200">
+                Most Active Sports
+              </h2>
+              <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 shadow-lg">
+                {analytics && analytics.length > 0 ? (
+                  <ul className="divide-y divide-white/10">
+                    {analytics.map((sport, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-center justify-between py-3"
+                      >
+                        <span className="text-gray-300">{sport.name}</span>
+                        <span className="text-white font-semibold">
+                          {sport.count} bookings
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="text-gray-400 text-center">
+                    No analytics data.
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        ) : (
+          <div className="text-gray-400">No dashboard data available.</div>
+        )}
+      </main>
+
+      {/* FOOTER */}
+      <footer className="w-full px-6 py-4 bg-white/10 backdrop-blur-lg border-t border-white/20">
+        <div className="max-w-6xl mx-auto text-center text-gray-400 text-sm">
+          © {new Date().getFullYear()} Your Company. All rights reserved.
+        </div>
+      </footer>
     </div>
   );
 }

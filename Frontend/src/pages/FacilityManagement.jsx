@@ -13,7 +13,6 @@ export default function FacilityManagement() {
   useEffect(() => {
     const fetchVenues = async () => {
       setLoading(true);
-      setError("");
       try {
         const res = await axios.get("/api/v1/owner/venues");
         setVenues(res.data.data || []);
@@ -26,9 +25,8 @@ export default function FacilityManagement() {
     fetchVenues();
   }, []);
 
-  const handleChange = (e) => {
+  const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,13 +38,17 @@ export default function FacilityManagement() {
       }
       window.location.reload();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to save venue");
+      alert("Failed to save venue");
     }
   };
 
   const handleEdit = (venue) => {
     setSelectedVenue(venue);
-    setForm({ name: venue.name, address: venue.address, description: venue.description });
+    setForm({
+      name: venue.name,
+      address: venue.address,
+      description: venue.description,
+    });
   };
 
   const handleImageUpload = async (venueId) => {
@@ -59,58 +61,111 @@ export default function FacilityManagement() {
         headers: { "Content-Type": "multipart/form-data" },
       });
       window.location.reload();
-    } catch (err) {
-      alert(err.response?.data?.message || "Failed to upload image");
+    } catch {
+      alert("Failed to upload image");
     } finally {
       setUploading(false);
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Loading venues...</div>;
-  if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
-
   return (
-    <div className="max-w-3xl mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-4">Facility Management</h1>
-      <form onSubmit={handleSubmit} className="mb-8 space-y-3">
-        <input name="name" value={form.name} onChange={handleChange} placeholder="Venue Name" className="w-full border p-2 rounded" required />
-        <input name="address" value={form.address} onChange={handleChange} placeholder="Address" className="w-full border p-2 rounded" required />
-        <textarea name="description" value={form.description} onChange={handleChange} placeholder="Description" className="w-full border p-2 rounded" />
-        <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">{selectedVenue ? "Update Venue" : "Add Venue"}</button>
-      </form>
-      <h2 className="text-lg font-semibold mb-2">Your Venues</h2>
-      <div className="space-y-4">
-        {venues.map((venue) => (
-          <div key={venue._id} className="border rounded-lg p-4">
-            <div className="font-bold">{venue.name}</div>
-            <div>{venue.address}</div>
-            <div>{venue.description}</div>
-            <div className="mt-1">
-              <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${venue.status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                {venue.status === 'approved' ? 'Approved' : 'Pending Approval'}
-              </span>
-              {venue.status !== 'approved' && (
-                <span className="ml-2 text-yellow-600 text-xs">Waiting for admin approval.</span>
-              )}
+    <div className="bg-black min-h-screen flex flex-col text-white">
+      <header className="px-8 py-5 bg-white/10 backdrop-blur-lg border-b border-white/20 shadow-md">
+        <div className="max-w-6xl mx-auto text-2xl font-bold">
+          🏢 Facility Management
+        </div>
+      </header>
+
+      <main className="flex-grow px-6 md:px-10 py-10 max-w-6xl mx-auto w-full space-y-8">
+        {loading ? (
+          <p className="text-gray-300">Loading facilities...</p>
+        ) : error ? (
+          <p className="text-red-400">{error}</p>
+        ) : (
+          <>
+            <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 shadow-lg">
+              <h3 className="text-xl font-semibold mb-4">Your Venues</h3>
+              {venues.map((v) => (
+                <div
+                  key={v._id}
+                  className="flex justify-between items-center border-b border-white/10 py-2"
+                >
+                  <span>{v.name}</span>
+                  <div className="space-x-2">
+                    <button
+                      onClick={() => handleEdit(v)}
+                      className="bg-white/10 border border-white/30 px-3 py-1 rounded hover:bg-white/20"
+                    >
+                      Edit
+                    </button>
+                    <input
+                      type="file"
+                      onChange={(e) => setImageFile(e.target.files[0])}
+                      className="hidden"
+                      id={`upload-${v._id}`}
+                    />
+                    <label
+                      htmlFor={`upload-${v._id}`}
+                      className="bg-white/10 border border-white/30 px-3 py-1 rounded hover:bg-white/20 cursor-pointer"
+                    >
+                      Select Image
+                    </label>
+                    <button
+                      onClick={() => handleImageUpload(v._id)}
+                      disabled={uploading}
+                      className="bg-blue-500 hover:bg-blue-600 px-3 py-1 rounded"
+                    >
+                      {uploading ? "Uploading..." : "Upload"}
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
-            <button className="mt-2 bg-yellow-500 text-white px-3 py-1 rounded" onClick={() => handleEdit(venue)}>Edit</button>
-            <div className="mt-2">
-              <input type="file" onChange={e => setImageFile(e.target.files[0])} />
-              <button className="bg-green-600 text-white px-3 py-1 rounded ml-2" onClick={() => handleImageUpload(venue._id)} disabled={uploading}>{uploading ? "Uploading..." : "Upload Image"}</button>
-            </div>
-            {venue.images && venue.images.length > 0 && (
-              <div className="flex gap-2 mt-2">
-                {venue.images.map((img, idx) => (
-                  <img key={idx} src={img} alt="Venue" className="h-16 rounded" />
-                ))}
-              </div>
-            )}
-            <div className="mt-2">
-              <a href={`/owner/court-management?venueId=${venue._id}`} className="text-blue-600 underline text-sm">Manage Courts</a>
-            </div>
-          </div>
-        ))}
-      </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 shadow-lg space-y-4"
+            >
+              <h3 className="text-xl font-semibold">
+                {selectedVenue ? "Edit Venue" : "Add Venue"}
+              </h3>
+              <input
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="Venue Name"
+                className="w-full bg-transparent border border-white/30 rounded-lg px-4 py-2 text-white"
+                required
+              />
+              <input
+                name="address"
+                value={form.address}
+                onChange={handleChange}
+                placeholder="Address"
+                className="w-full bg-transparent border border-white/30 rounded-lg px-4 py-2 text-white"
+                required
+              />
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Description"
+                className="w-full bg-transparent border border-white/30 rounded-lg px-4 py-2 text-white"
+              />
+              <button
+                type="submit"
+                className="bg-white/10 border border-white/30 hover:bg-white/20 px-6 py-2 rounded-lg"
+              >
+                Save
+              </button>
+            </form>
+          </>
+        )}
+      </main>
+
+      <footer className="px-6 py-4 bg-white/10 backdrop-blur-lg border-t border-white/20 text-center text-gray-400 text-sm">
+        © {new Date().getFullYear()} QuickCourt. All rights reserved.
+      </footer>
     </div>
   );
 }

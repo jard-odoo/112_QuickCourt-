@@ -22,26 +22,24 @@ export default function Reports() {
     fetchReports();
   }, []);
 
-  // Admin actions (e.g., resolve, ban) would require additional backend endpoints
-
-  if (loading) return <div className="p-8 text-center">Loading reports...</div>;
-  if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
+  if (loading) return <p>Loading reports...</p>;
+  if (error) return <p className="error-msg">{error}</p>;
 
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-4">Reports & Moderation</h1>
+    <div className="reports-container">
+      <h2>Admin Reports</h2>
       {reports.length === 0 ? (
-        <div>No reports found.</div>
+        <p>No reports found.</p>
       ) : (
-        <div className="space-y-4">
-          {reports.map((r) => (
-            <div key={r._id} className="border rounded-lg p-4">
-              <div className="font-bold">{r.title || "Report"}</div>
-              <div>{r.description}</div>
-              <div className="text-sm text-gray-500">Status: {r.status}</div>
-            </div>
+        <ul className="reports-list">
+          {reports.map((report) => (
+            <li key={report._id} className="report-item">
+              <h3>{report.title || "Untitled Report"}</h3>
+              <p>{report.description || "No description available."}</p>
+              <p>Status: {report.status || "Unknown"}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );
