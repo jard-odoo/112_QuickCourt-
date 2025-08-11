@@ -9,41 +9,42 @@ const MOBILE_BREAKPOINT = 768;
 const cardData = [
   {
     color: "#060010",
-    title: "Analytics",
-    description: "Track user behavior",
-    label: "Insights",
+    title: "Find Venues",
+    description: "Search and filter top-rated sports facilities near you.",
+    label: "Discovery",
   },
   {
     color: "#060010",
-    title: "Dashboard",
-    description: "Centralized data view",
-    label: "Overview",
+    title: "Instant Booking",
+    description: "Reserve your favorite courts with just a few clicks.",
+    label: "Speed",
   },
   {
     color: "#060010",
-    title: "Collaboration",
-    description: "Work together seamlessly",
-    label: "Teamwork",
+    title: "Join Matches",
+    description: "Connect with players and join open matches in your area.",
+    label: "Community",
   },
   {
     color: "#060010",
-    title: "Automation",
-    description: "Streamline workflows",
-    label: "Efficiency",
+    title: "Owner Dashboard",
+    description: "Manage courts, bookings, and track your earnings.",
+    label: "Management",
   },
   {
     color: "#060010",
-    title: "Integration",
-    description: "Connect favorite tools",
-    label: "Connectivity",
+    title: "Secure Payments",
+    description: "Pay safely for bookings with multiple payment options.",
+    label: "Trust",
   },
   {
-    color: "#06000",
-    title: "Security",
-    description: "Enterprise-grade protection",
-    label: "Protection",
+    color: "#060010",
+    title: "Reviews & Ratings",
+    description: "Leave feedback and read reviews from other players.",
+    label: "Feedback",
   },
 ];
+
 
 const createParticleElement = (
   x,

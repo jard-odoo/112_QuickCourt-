@@ -4,8 +4,7 @@ import {
   Bell, 
   Menu, 
   User, 
-  Sun, 
-  Moon, 
+ 
  
 } from "lucide-react";
 import { useAuth } from "../context/AuthContex";
@@ -95,7 +94,7 @@ export default function Navbar({ unreadCount = 0 }) {
         <Link to="/" className="flex items-center space-x-2">
           
           <span className="font-extrabold text-2xl tracking-tight text-white">
-            Odoo-25
+            QuickCourt
           </span>
         </Link>
 

@@ -2,62 +2,66 @@
 
 import { cn } from "../lib/utils";
 import {
-  IconAdjustmentsBolt,
-  IconCloud,
+  IconBallTennis,
+  IconClockBolt,
   IconCurrencyDollar,
-  IconEaseInOut,
-  IconHeart,
+  IconCloud,
+  IconUsersGroup,
   IconHelp,
-  IconRouteAltLeft,
-  IconTerminal2,
+  IconHeartHandshake,
+  IconSparkles,
 } from "@tabler/icons-react";
+
 
 export default function FeaturesSection() {
   const features = [
     {
-      title: "Built for developers",
-      description:
-        "Built for engineers, developers, dreamers, thinkers and doers.",
-      icon: <IconTerminal2 size={32} />,
-    },
-    {
-      title: "Ease of use",
-      description:
-        "It's as easy as using an Apple, and as expensive as buying one.",
-      icon: <IconEaseInOut size={32} />,
-    },
-    {
-      title: "Pricing like no other",
-      description:
-        "Our prices are best in the market. No cap, no lock, no credit card required.",
-      icon: <IconCurrencyDollar size={32} />,
-    },
-    {
-      title: "100% Uptime guarantee",
-      description: "We just cannot be taken down by anyone.",
-      icon: <IconCloud size={32} />,
-    },
-    {
-      title: "Multi-tenant Architecture",
-      description: "You can simply share passwords instead of buying new seats",
-      icon: <IconRouteAltLeft size={32} />,
-    },
-    {
-      title: "24/7 Customer Support",
-      description:
-        "We are available a 100% of the time. Atleast our AI Agents are.",
-      icon: <IconHelp size={32} />,
-    },
-    {
-      title: "Money back guarantee",
-      description:
-        "If you don’t like EveryAI, we will convince you to like us.",
-      icon: <IconAdjustmentsBolt size={32} />,
-    },
-    {
-      title: "And everything else",
-      description: "I just ran out of copy ideas. Accept my sincere apologies",
-      icon: <IconHeart size={32} />,
+      title: "Built for Sports Lovers",
+    description:
+      "Designed for players, organizers, and facility owners to connect effortlessly.",
+    icon: <IconBallTennis size={32} />,
+  },
+  {
+    title: "Book in Seconds",
+    description:
+      "Find your court, pick a time, confirm instantly. No calls, no waiting.",
+    icon: <IconClockBolt size={32} />,
+  },
+  {
+    title: "Best Value Pricing",
+    description:
+      "Transparent hourly rates with no hidden fees — just pure game time.",
+    icon: <IconCurrencyDollar size={32} />,
+  },
+  {
+    title: "Always Available",
+    description:
+      "Check real-time availability and book anytime, anywhere.",
+    icon: <IconCloud size={32} />,
+  },
+  {
+    title: "For Players & Owners",
+    description:
+      "Players book courts, owners manage bookings — all in one platform.",
+    icon: <IconUsersGroup size={32} />,
+  },
+  {
+    title: "24/7 Support",
+    description:
+      "Need help? Our team (and smart AI assistants) are always on standby.",
+    icon: <IconHelp size={32} />,
+  },
+  {
+    title: "Matchmaking Feature",
+    description:
+      "Find other players for your game or join existing matches nearby.",
+    icon: <IconHeartHandshake size={32} />,
+  },
+  {
+    title: "And Much More",
+    description:
+      "From reviews to community events — QuickCourt is built for the love of sports.",
+    icon: <IconSparkles size={32} />,
     },
   ];
 

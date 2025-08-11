@@ -71,16 +71,16 @@ export default function Landing() {
             bg-gradient-to-br from-white via-gray-300 to-gray-500
             bg-clip-text text-transparent drop-shadow-lg leading-snug mb-0"
           >
-            Build amazing websites <br />
-            at <Cover>warp speed</Cover>
+            Book Your Games <br />
+            at <Cover>QuickCourt</Cover>
           </h1>
 
           <p
-            className="text-lg md:text-xl lg:text-2xl text-gray-300 max-w-2xl lg:max-w-3xl mx-auto mb-6"
+            className="text-lg md:text-xl pt-2 lg:text-2xl text-gray-300 max-w-2xl lg:max-w-3xl mx-auto mb-6"
           >
-            Unleash your creativity, ship blazing fast, delight your users. <br />
-            The modern <span className="font-semibold text-white">web toolkit</span> you'll fall in love with.
-          </p>
+             Find, book, and play at the best sports venues near you  <br />
+    from <span className="font-semibold text-white">badminton courts</span> to <span className="font-semibold text-white">turf grounds</span>.  
+    Join matches, meet players, and make every game count. </p>
 
           {/* CTA Button */}
           <div className="relative z-50 isolate">
@@ -105,7 +105,7 @@ export default function Landing() {
       </section>
 
       {/* Scroll screenshot  */}
-      <main
+      {/* <main
         className="relative z-10 flex-grow flex flex-col items-center justify-center
           px-4 sm:px-6 lg:px-8 xl:px-12
           pt-8 md:pt-10 lg:pt-12 pb-0
@@ -131,12 +131,12 @@ export default function Landing() {
             />
           </ContainerScroll>
         </div>
-      </main>
+      </main> */}
 
       {/* Banto grid 1  */}
       <div className="mt-20 mb-4 px-4 sm:px-6 lg:px-8 xl:px-12 max-w-screen-2xl mx-auto">
         <SplitText
-          text="Hello, See our Incredible features!"
+          text="Discover What Makes QuickCourt Awesome!"
           className="text-6xl font-bold text-center mb-4"
           delay={100}
           duration={0.2}
