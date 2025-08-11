@@ -2,6 +2,8 @@ import app from "./app.js";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import { DB_NAME } from "./constants.js";
+import http from "http";
+import { initSocket } from "./realtime/socket.js";
 
 dotenv.config();
 
@@ -12,7 +14,13 @@ mongoose
   .connect(MONGO_URI)
   .then(() => {
     console.log("✅ MongoDB connected");
-    app.listen(PORT, () => {
+
+    const server = http.createServer(app);
+
+    // Initialize socket.io
+    initSocket(server, { corsOrigin: process.env.CORS_ORIGIN?.trim() || process.env.FRONTEND_URL?.trim() || "http://localhost:5173" });
+
+    server.listen(PORT, () => {
       console.log(`✅ Server running at http://localhost:${PORT}`);
     });
   })

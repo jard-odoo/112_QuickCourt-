@@ -2,6 +2,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { Booking, Court, CourtAvailability, Venue } from "../models/index.js";
+import { emitToOwner, emitToUser } from "../realtime/socket.js";
 
 // =================== CREATE BOOKING (User) ===================
 export const createBooking = asyncHandler(async (req, res) => {
@@ -97,8 +98,17 @@ export const createBooking = asyncHandler(async (req, res) => {
     .populate("user", "fullName email")
     .populate({
       path: "court",
-      populate: { path: "venue", select: "name" }
+      populate: { path: "venue", select: "name owner" }
     });
+
+  // Emit to owner in realtime
+  const ownerId = populatedBooking.court?.venue?.owner?.toString?.() || populatedBooking.court?.venue?.owner;
+  if (ownerId) {
+    emitToOwner(ownerId, "booking:pending", {
+      booking: populatedBooking,
+      message: "New booking request received",
+    });
+  }
 
   return res.status(201).json(
     new ApiResponse(201, populatedBooking, "Booking request submitted successfully. Waiting for owner approval.")
@@ -343,127 +353,71 @@ export const updateBookingApproval = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Booking ID and action are required");
   }
 
-  if (!["approve", "reject", "queue"].includes(action)) {
+  if (["approve", "reject", "queue"].includes(action) === false) {
     throw new ApiError(400, "Action must be 'approve', 'reject', or 'queue'");
   }
 
-  // Find booking and check if user owns the venue
   const booking = await Booking.findById(bookingId)
-    .populate({
-      path: "court",
-      populate: { path: "venue", select: "owner name" }
-    });
+    .populate({ path: "court", populate: { path: "venue", select: "owner name" } })
+    .populate("user", "fullName email");
 
-  if (!booking) {
-    throw new ApiError(404, "Booking not found");
-  }
+  if (!booking) throw new ApiError(404, "Booking not found");
 
-  // Check if user owns the venue
   if (booking.court.venue.owner.toString() !== req.user._id.toString()) {
     throw new ApiError(403, "You can only manage bookings for your own venues");
   }
 
-  // Check if booking is still pending approval
   if (booking.approvalStatus !== "pending") {
     throw new ApiError(400, "This booking has already been processed");
   }
 
   let updateData = {};
-
   switch (action) {
     case "approve":
-      updateData = {
-        approvalStatus: "approved",
-        status: "approved",
-        ownerNotes: notes || "",
-        approvedAt: new Date(),
-        approvedBy: req.user._id
-      };
+      updateData = { approvalStatus: "approved", status: "approved", ownerNotes: notes || "", approvedAt: new Date(), approvedBy: req.user._id };
       break;
     case "reject":
-      updateData = {
-        approvalStatus: "rejected",
-        status: "rejected",
-        ownerNotes: notes || "",
-        rejectionReason: rejectionReason || "No reason provided",
-        approvedAt: new Date(),
-        approvedBy: req.user._id
-      };
+      updateData = { approvalStatus: "rejected", status: "rejected", ownerNotes: notes || "", rejectionReason: rejectionReason || "No reason provided", approvedAt: new Date(), approvedBy: req.user._id };
       break;
     case "queue":
-      updateData = {
-        approvalStatus: "queued",
-        status: "pending_approval",
-        ownerNotes: notes || "Added to queue for later review",
-        approvedAt: new Date(),
-        approvedBy: req.user._id
-      };
+      updateData = { approvalStatus: "queued", status: "pending_approval", ownerNotes: notes || "Added to queue for later review", approvedAt: new Date(), approvedBy: req.user._id };
       break;
   }
 
-  const updatedBooking = await Booking.findByIdAndUpdate(
-    bookingId,
-    updateData,
-    { new: true, runValidators: true }
-  ).populate([
-    { path: "user", select: "fullName email" },
-    { path: "court", populate: { path: "venue", select: "name" } }
-  ]);
+  const updatedBooking = await Booking.findByIdAndUpdate(bookingId, updateData, { new: true, runValidators: true })
+    .populate("user", "fullName email")
+    .populate({ path: "court", populate: { path: "venue", select: "name owner" } });
 
-  return res.status(200).json(
-    new ApiResponse(200, updatedBooking, `Booking ${action}d successfully`)
-  );
+  // Emit to user and owner
+  const ownerId = updatedBooking.court?.venue?.owner?.toString?.() || updatedBooking.court?.venue?.owner;
+  if (ownerId) emitToOwner(ownerId, "booking:updated", { booking: updatedBooking });
+  emitToUser(updatedBooking.user._id.toString(), "booking:updated", { booking: updatedBooking });
+
+  return res.status(200).json(new ApiResponse(200, updatedBooking, `Booking ${action}d successfully`));
 });
 
 // =================== CONFIRM PAYMENT (Owner) ===================
 export const confirmPayment = asyncHandler(async (req, res) => {
   const { bookingId } = req.params;
+  if (!bookingId) throw new ApiError(400, "Booking ID is required");
 
-  if (!bookingId) {
-    throw new ApiError(400, "Booking ID is required");
-  }
-
-  // Find booking and check if user owns the venue
-  const booking = await Booking.findById(bookingId)
-    .populate({
-      path: "court",
-      populate: { path: "venue", select: "owner name" }
-    });
-
-  if (!booking) {
-    throw new ApiError(404, "Booking not found");
-  }
-
-  // Check if user owns the venue
+  const booking = await Booking.findById(bookingId).populate({ path: "court", populate: { path: "venue", select: "owner name" } }).populate("user", "fullName email");
+  if (!booking) throw new ApiError(404, "Booking not found");
   if (booking.court.venue.owner.toString() !== req.user._id.toString()) {
     throw new ApiError(403, "You can only manage bookings for your own venues");
   }
+  if (booking.approvalStatus !== "approved") throw new ApiError(400, "Only approved bookings can have payments confirmed");
+  if (booking.paymentStatus === "paid") throw new ApiError(400, "Payment has already been confirmed");
 
-  // Check if booking is approved and payment is pending
-  if (booking.approvalStatus !== "approved") {
-    throw new ApiError(400, "Only approved bookings can have payments confirmed");
-  }
+  const updatedBooking = await Booking.findByIdAndUpdate(bookingId, { paymentStatus: "paid", status: "booked" }, { new: true, runValidators: true })
+    .populate("user", "fullName email")
+    .populate({ path: "court", populate: { path: "venue", select: "name owner" } });
 
-  if (booking.paymentStatus === "paid") {
-    throw new ApiError(400, "Payment has already been confirmed");
-  }
+  const ownerId = updatedBooking.court?.venue?.owner?.toString?.() || updatedBooking.court?.venue?.owner;
+  if (ownerId) emitToOwner(ownerId, "booking:updated", { booking: updatedBooking });
+  emitToUser(updatedBooking.user._id.toString(), "booking:updated", { booking: updatedBooking });
 
-  // Update payment status and booking status
-  const updatedBooking = await Booking.findByIdAndUpdate(
-    bookingId,
-    {
-      paymentStatus: "paid",
-      status: "booked"
-    },
-    { new: true, runValidators: true }
-  ).populate([
-    { path: "user", select: "fullName email" },
-    { path: "court", populate: { path: "venue", select: "name" } }
-  ]);
-
-  return res.status(200).json(
-    new ApiResponse(200, updatedBooking, "Payment confirmed successfully")
-  );
+  return res.status(200).json(new ApiResponse(200, updatedBooking, "Payment confirmed successfully"));
 });
 
 // =================== GET PENDING APPROVALS (Owner) ===================

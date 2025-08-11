@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContex.jsx";
 import { useTheme } from "../context/ThemeContext";
 import axios from "../axios";
 import { FaCalendarAlt, FaClock, FaUser, FaMapMarkerAlt, FaCheckCircle, FaTimesCircle, FaClock as FaClockIcon, FaCreditCard, FaFilter, FaSync } from "react-icons/fa";
+import { getSocket } from "../utils/socket";
 
 export default function OwnerBookings() {
   const { currentUser } = useAuth();
@@ -34,6 +35,17 @@ export default function OwnerBookings() {
   useEffect(() => {
     applyFilters();
   }, [bookings, statusFilter, approvalFilter, paymentFilter, dateFilter]);
+
+  useEffect(() => {
+    const socket = getSocket();
+    const refresh = () => fetchBookings();
+    socket.on("booking:pending", refresh);
+    socket.on("booking:updated", refresh);
+    return () => {
+      socket.off("booking:pending", refresh);
+      socket.off("booking:updated", refresh);
+    };
+  }, [selectedVenue]);
 
   const fetchVenues = async () => {
     try {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "../axios";
+import { getSocket } from "../utils/socket";
 
 export default function OwnerDashboard() {
   const [stats, setStats] = useState(null);
@@ -38,6 +39,25 @@ export default function OwnerDashboard() {
     if (selectedVenue) {
       fetchPendingApprovals();
     }
+  }, [selectedVenue]);
+
+  useEffect(() => {
+    const socket = getSocket();
+    const handlePending = (payload) => {
+      // Only prepend if for same venue
+      const venueName = payload?.booking?.court?.venue?.name;
+      // We cannot match by id easily because name only populated; refresh list instead
+      fetchPendingApprovals();
+    };
+    const handleUpdated = () => fetchPendingApprovals();
+
+    socket.on("booking:pending", handlePending);
+    socket.on("booking:updated", handleUpdated);
+
+    return () => {
+      socket.off("booking:pending", handlePending);
+      socket.off("booking:updated", handleUpdated);
+    };
   }, [selectedVenue]);
 
   const fetchPendingApprovals = async () => {
