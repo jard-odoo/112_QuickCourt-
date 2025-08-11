@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "../axios";
@@ -46,6 +46,13 @@ export default function VenuePostingForm() {
   });
   const [photos, setPhotos] = useState([]);
   const [photoPreviews, setPhotoPreviews] = useState([]);
+
+  // Debug: Monitor form state changes
+  useEffect(() => {
+    console.log("Form state updated:", formData);
+    console.log("Sports count:", formData.sports_supported.length);
+    console.log("Sports array:", formData.sports_supported);
+  }, [formData]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -171,20 +178,31 @@ export default function VenuePostingForm() {
     try {
       const formDataToSend = new FormData();
       
-      // Add text fields
+      // Add text fields with proper array handling
       Object.keys(formData).forEach(key => {
         if (key === 'sports_supported' || key === 'amenities') {
-          // Send arrays as individual values for proper parsing
-          formData[key].forEach(item => {
-            formDataToSend.append(key, item);
-          });
+          // Ensure arrays are properly handled
+          if (Array.isArray(formData[key]) && formData[key].length > 0) {
+            console.log(`Adding ${key} array:`, formData[key]);
+            formData[key].forEach(item => {
+              if (item && item.trim()) {
+                console.log(`Appending ${key}:`, item.trim());
+                formDataToSend.append(key, item.trim());
+              }
+            });
+          } else {
+            console.log(`Skipping empty ${key} array:`, formData[key]);
+          }
         } else {
+          console.log(`Adding ${key}:`, formData[key]);
           formDataToSend.append(key, formData[key]);
         }
       });
 
       // Debug: Log what's being sent
       console.log("Form data being sent:", formData);
+      console.log("Sports array being sent:", formData.sports_supported);
+      console.log("Amenities array being sent:", formData.amenities);
       console.log("FormData contents:");
       for (let [key, value] of formDataToSend.entries()) {
         console.log(key + ': ' + value);
@@ -228,6 +246,27 @@ export default function VenuePostingForm() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Form Status Indicator */}
+          <div className={`p-4 rounded-lg ${
+            formData.sports_supported.length > 0 
+              ? 'bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800' 
+              : 'bg-yellow-50 border border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-800'
+          }`}>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium">
+                {formData.sports_supported.length > 0 
+                  ? `✅ ${formData.sports_supported.length} sport(s) selected` 
+                  : '⚠️ No sports selected yet'
+                }
+              </span>
+              <span className="text-xs text-gray-500">
+                {formData.sports_supported.length > 0 
+                  ? 'Ready to submit' 
+                  : 'Please select at least one sport'
+                }
+              </span>
+            </div>
+          </div>
           {/* Basic Information */}
           <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} shadow-lg`}>
             <h2 className="text-2xl font-semibold mb-4">Basic Information</h2>
@@ -318,17 +357,29 @@ export default function VenuePostingForm() {
                   </span>
                 </label>
                 <div className="grid grid-cols-2 gap-2">
-                  {sportsOptions.map(sport => (
-                    <label key={sport} className="flex items-center space-x-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                      <input
-                        type="checkbox"
-                        checked={formData.sports_supported.includes(sport)}
-                        onChange={() => handleSportsChange(sport)}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span className="text-sm capitalize">{sport}</span>
-                    </label>
-                  ))}
+                  {sportsOptions.map(sport => {
+                    const isSelected = formData.sports_supported.includes(sport);
+                    return (
+                      <label 
+                        key={sport} 
+                        className={`flex items-center space-x-2 p-2 rounded transition-all cursor-pointer ${
+                          isSelected 
+                            ? 'bg-blue-50 border border-blue-200 dark:bg-blue-900/20 dark:border-blue-800' 
+                            : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleSportsChange(sport)}
+                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span className={`text-sm capitalize ${isSelected ? 'font-medium text-blue-700 dark:text-blue-300' : ''}`}>
+                          {sport}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
                 {formData.sports_supported.length === 0 && (
                   <p className="text-sm text-red-500 mt-2">Please select at least one sport</p>
@@ -336,20 +387,54 @@ export default function VenuePostingForm() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-3">Amenities (Optional)</label>
+                <label className="block text-sm font-medium mb-3">
+                  Amenities (Optional)
+                  <span className="text-xs text-gray-500 ml-2">
+                    ({formData.amenities.length} selected)
+                  </span>
+                </label>
                 <div className="grid grid-cols-2 gap-2">
-                  {amenitiesOptions.map(amenity => (
-                    <label key={amenity} className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        checked={formData.amenities.includes(amenity)}
-                        onChange={() => handleAmenitiesChange(amenity)}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span className="text-sm capitalize">{amenity.replace('_', ' ')}</span>
-                    </label>
-                  ))}
+                  {amenitiesOptions.map(amenity => {
+                    const isSelected = formData.amenities.includes(amenity);
+                    return (
+                      <label 
+                        key={amenity} 
+                        className={`flex items-center space-x-2 p-2 rounded transition-all cursor-pointer ${
+                          isSelected 
+                            ? 'bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800' 
+                            : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleAmenitiesChange(amenity)}
+                          className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                        />
+                        <span className={`text-sm capitalize ${isSelected ? 'font-medium text-green-700 dark:text-green-300' : ''}`}>
+                          {amenity.replace('_', ' ')}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Form Summary */}
+          <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} shadow-lg`}>
+            <h2 className="text-2xl font-semibold mb-4">Form Summary</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <p><strong>Venue Name:</strong> {formData.name || 'Not provided'}</p>
+                <p><strong>Location:</strong> {formData.location || 'Not provided'}</p>
+                <p><strong>Price per Hour:</strong> ₹{formData.price_per_hour || 'Not provided'}</p>
+              </div>
+              <div>
+                <p><strong>Sports Supported:</strong> {formData.sports_supported.length > 0 ? formData.sports_supported.join(', ') : 'None selected'}</p>
+                <p><strong>Amenities:</strong> {formData.amenities.length > 0 ? formData.amenities.map(a => a.replace('_', ' ')).join(', ') : 'None selected'}</p>
+                <p><strong>Photos:</strong> {photos.length} selected</p>
               </div>
             </div>
           </div>
@@ -402,14 +487,19 @@ export default function VenuePostingForm() {
           <div className="flex justify-center">
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || formData.sports_supported.length === 0}
               className={`px-8 py-3 rounded-lg font-semibold text-lg transition-colors ${
-                isSubmitting
+                isSubmitting || formData.sports_supported.length === 0
                   ? 'bg-gray-400 cursor-not-allowed'
                   : 'bg-blue-600 hover:bg-blue-700 text-white'
               }`}
             >
-              {isSubmitting ? 'Posting Venue...' : 'Post Venue'}
+              {isSubmitting 
+                ? 'Posting Venue...' 
+                : formData.sports_supported.length === 0 
+                  ? 'Select Sports to Continue' 
+                  : 'Post Venue'
+              }
             </button>
           </div>
         </form>
