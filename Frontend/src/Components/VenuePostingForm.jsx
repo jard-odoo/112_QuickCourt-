@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "../axios";
 import { useTheme } from "../context/ThemeContext";
+import FormDebug from "./FormDebug";
 
 const sportsOptions = [
   "basketball",
@@ -55,21 +56,31 @@ export default function VenuePostingForm() {
   };
 
   const handleSportsChange = (sport) => {
-    setFormData(prev => ({
-      ...prev,
-      sports_supported: prev.sports_supported.includes(sport)
+    console.log("Sports change triggered for:", sport);
+    setFormData(prev => {
+      const newSports = prev.sports_supported.includes(sport)
         ? prev.sports_supported.filter(s => s !== sport)
-        : [...prev.sports_supported, sport]
-    }));
+        : [...prev.sports_supported, sport];
+      console.log("New sports array:", newSports);
+      return {
+        ...prev,
+        sports_supported: newSports
+      };
+    });
   };
 
   const handleAmenitiesChange = (amenity) => {
-    setFormData(prev => ({
-      ...prev,
-      amenities: prev.amenities.includes(amenity)
+    console.log("Amenities change triggered for:", amenity);
+    setFormData(prev => {
+      const newAmenities = prev.amenities.includes(amenity)
         ? prev.amenities.filter(a => a !== amenity)
-        : [...prev.amenities, amenity]
-    }));
+        : [...prev.amenities, amenity];
+      console.log("New amenities array:", newAmenities);
+      return {
+        ...prev,
+        amenities: newAmenities
+      };
+    });
   };
 
   const handlePhotoChange = (e) => {
@@ -132,8 +143,18 @@ export default function VenuePostingForm() {
       toast.error("Location is required");
       return;
     }
-    if (formData.sports_supported.length === 0) {
-      toast.error("At least one sport must be selected");
+    console.log("Sports selected:", formData.sports_supported);
+    
+    // Enhanced sports validation
+    if (!formData.sports_supported || formData.sports_supported.length === 0) {
+      toast.error("Please select at least one sport");
+      return;
+    }
+    
+    // Validate that selected sports are not empty strings
+    const validSports = formData.sports_supported.filter(sport => sport && sport.trim());
+    if (validSports.length === 0) {
+      toast.error("Please select at least one valid sport");
       return;
     }
     if (!formData.price_per_hour || parseFloat(formData.price_per_hour) <= 0) {
@@ -153,11 +174,21 @@ export default function VenuePostingForm() {
       // Add text fields
       Object.keys(formData).forEach(key => {
         if (key === 'sports_supported' || key === 'amenities') {
-          formDataToSend.append(key, JSON.stringify(formData[key]));
+          // Send arrays as individual values for proper parsing
+          formData[key].forEach(item => {
+            formDataToSend.append(key, item);
+          });
         } else {
           formDataToSend.append(key, formData[key]);
         }
       });
+
+      // Debug: Log what's being sent
+      console.log("Form data being sent:", formData);
+      console.log("FormData contents:");
+      for (let [key, value] of formDataToSend.entries()) {
+        console.log(key + ': ' + value);
+      }
 
       // Add photos if any
       if (photos.length > 0) {
@@ -185,6 +216,9 @@ export default function VenuePostingForm() {
 
   return (
     <div className={`min-h-screen py-8 px-4 ${theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
+      {/* Debug Component */}
+      <FormDebug formData={formData} photos={photos} />
+      
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-4">Post a New Venue</h1>
@@ -277,10 +311,15 @@ export default function VenuePostingForm() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium mb-3">Sports Supported *</label>
+                <label className="block text-sm font-medium mb-3">
+                  Sports Supported * 
+                  <span className="text-xs text-gray-500 ml-2">
+                    ({formData.sports_supported.length} selected)
+                  </span>
+                </label>
                 <div className="grid grid-cols-2 gap-2">
                   {sportsOptions.map(sport => (
-                    <label key={sport} className="flex items-center space-x-2">
+                    <label key={sport} className="flex items-center space-x-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                       <input
                         type="checkbox"
                         checked={formData.sports_supported.includes(sport)}
@@ -291,6 +330,9 @@ export default function VenuePostingForm() {
                     </label>
                   ))}
                 </div>
+                {formData.sports_supported.length === 0 && (
+                  <p className="text-sm text-red-500 mt-2">Please select at least one sport</p>
+                )}
               </div>
 
               <div>

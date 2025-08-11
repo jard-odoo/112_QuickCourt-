@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Venue Form</title>
+</head>
+<body>
+    <h1>Test Venue Form Submission</h1>
+    
+    <form id="testForm">
+        <div>
+            <label>Name: <input type="text" name="name" value="Test Venue" required></label>
+        </div>
+        <div>
+            <label>Description: <textarea name="description" required>Test description</textarea></label>
+        </div>
+        <div>
+            <label>Location: <input type="text" name="location" value="Test City" required></label>
+        </div>
+        <div>
+            <label>Price per Hour: <input type="number" name="price_per_hour" value="100" required></label>
+        </div>
+        <div>
+            <label>Sports Supported:</label><br>
+            <label><input type="checkbox" name="sports_supported" value="basketball" checked> Basketball</label><br>
+            <label><input type="checkbox" name="sports_supported" value="tennis" checked> Tennis</label><br>
+            <label><input type="checkbox" name="sports_supported" value="football"> Football</label>
+        </div>
+        <div>
+            <label>Amenities:</label><br>
+            <label><input type="checkbox" name="amenities" value="parking" checked> Parking</label><br>
+            <label><input type="checkbox" name="amenities" value="shower"> Shower</label>
+        </div>
+        <button type="submit">Submit Test</button>
+    </form>
+
+    <div id="output"></div>
+
+    <script>
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            // Log what's being sent
+            console.log('FormData contents:');
+            for (let [key, value] of formData.entries()) {
+                console.log(key + ': ' + value);
+            }
+            
+            // Test the backend endpoint
+            fetch('http://localhost:8000/api/v1/venue', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Authorization': 'Bearer YOUR_JWT_TOKEN_HERE' // Replace with actual token
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('output').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                document.getElementById('output').innerHTML = '<p style="color: red;">Error: ' + error.message + '</p>';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -175,6 +175,54 @@ export const createVenue = asyncHandler(async (req, res) => {
     price_per_hour,
     amenities = []
   } = req.body;
+  
+  console.log("Raw sports_supported:", sports_supported);
+  console.log("Raw amenities:", amenities);
+
+  // Handle FormData array fields properly
+  let sportsArray = [];
+  let amenitiesArray = [];
+
+  // Process sports_supported field
+  if (sports_supported) {
+    if (Array.isArray(sports_supported)) {
+      sportsArray = sports_supported;
+    } else if (typeof sports_supported === 'string') {
+      try {
+        // Try to parse as JSON first
+        const parsed = JSON.parse(sports_supported);
+        sportsArray = Array.isArray(parsed) ? parsed : [parsed];
+      } catch (e) {
+        // If not JSON, treat as comma-separated or single value
+        sportsArray = sports_supported.includes(',') 
+          ? sports_supported.split(',').map(s => s.trim()).filter(s => s)
+          : [sports_supported.trim()];
+      }
+    }
+  }
+
+  // Process amenities field
+  if (amenities) {
+    if (Array.isArray(amenities)) {
+      amenitiesArray = amenities;
+    } else if (typeof amenities === 'string') {
+      try {
+        const parsed = JSON.parse(amenities);
+        amenitiesArray = Array.isArray(parsed) ? parsed : [parsed];
+      } catch (e) {
+        amenitiesArray = amenities.includes(',') 
+          ? amenities.split(',').map(a => a.trim()).filter(a => a)
+          : [amenities.trim()];
+      }
+    }
+  }
+
+  // Filter out empty strings and ensure uniqueness
+  sportsArray = [...new Set(sportsArray.filter(sport => sport && sport.trim()))];
+  amenitiesArray = [...new Set(amenitiesArray.filter(amenity => amenity && amenity.trim()))];
+
+  console.log("Processed sports_supported:", sportsArray);
+  console.log("Processed amenities:", amenitiesArray);
 
   // Check if user has the right role - accept any owner-related role
   console.log("Checking user role:", req.user.role);
@@ -188,13 +236,24 @@ export const createVenue = asyncHandler(async (req, res) => {
   console.log("Role check passed for:", req.user.role);
 
   // Validate required fields
-  if (!name || !description || !location || !sports_supported || !price_per_hour) {
+  if (!name || !description || !location || !price_per_hour) {
     throw new ApiError(400, "All required fields must be provided");
   }
 
   // Validate sports_supported is an array with at least one item
-  if (!Array.isArray(sports_supported) || sports_supported.length === 0) {
+  if (!sportsArray || sportsArray.length === 0) {
     throw new ApiError(400, "At least one sport must be supported");
+  }
+
+  // Validate that all sports are from the allowed enum values
+  const validSports = [
+    "basketball", "tennis", "badminton", "volleyball", "soccer",
+    "cricket", "baseball", "football", "rugby", "hockey", "other"
+  ];
+  
+  const invalidSports = sportsArray.filter(sport => !validSports.includes(sport));
+  if (invalidSports.length > 0) {
+    throw new ApiError(400, `Invalid sports: ${invalidSports.join(', ')}. Allowed sports: ${validSports.join(', ')}`);
   }
 
   // Validate price_per_hour is a positive number
@@ -235,9 +294,9 @@ export const createVenue = asyncHandler(async (req, res) => {
       name,
       description,
       location,
-      sports_supported,
+      sports_supported: sportsArray,
       price_per_hour: parseFloat(price_per_hour),
-      amenities,
+      amenities: amenitiesArray,
       photos: photoUrls,
       status: "approved"
     });
@@ -247,9 +306,9 @@ export const createVenue = asyncHandler(async (req, res) => {
       name,
       description,
       location,
-      sports_supported,
+      sports_supported: sportsArray,
       price_per_hour: parseFloat(price_per_hour),
-      amenities,
+      amenities: amenitiesArray,
       photos: photoUrls,
       status: "approved" // Auto-approve all venues for now
     });
