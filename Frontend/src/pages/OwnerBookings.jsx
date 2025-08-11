@@ -39,11 +39,12 @@ export default function OwnerBookings() {
     try {
       setLoading(true);
       const response = await axios.get("/api/v1/owner/venues");
-      setVenues(response.data.data.venues);
+      setVenues(response.data.data.venues || []);
       if (response.data.data.venues.length > 0) {
         setSelectedVenue(response.data.data.venues[0]._id);
       }
     } catch (err) {
+      console.error("Error fetching venues:", err);
       setError(err.response?.data?.message || "Failed to load venues");
     } finally {
       setLoading(false);
@@ -56,9 +57,10 @@ export default function OwnerBookings() {
     setBookingsLoading(true);
     try {
       const response = await axios.get(`/api/v1/owner/venues/${selectedVenue}/bookings`);
-      setBookings(response.data.data.bookings);
+      setBookings(response.data.data.bookings || []);
     } catch (err) {
       console.error("Failed to fetch bookings:", err);
+      setBookings([]);
     } finally {
       setBookingsLoading(false);
     }
@@ -104,6 +106,7 @@ export default function OwnerBookings() {
       // Show success message
       alert(`Booking ${action}d successfully!`);
     } catch (err) {
+      console.error("Approval action error:", err);
       alert(err.response?.data?.message || `Failed to ${action} booking`);
     }
   };
@@ -117,6 +120,7 @@ export default function OwnerBookings() {
       
       alert("Payment confirmed successfully!");
     } catch (err) {
+      console.error("Payment confirmation error:", err);
       alert(err.response?.data?.message || "Failed to confirm payment");
     }
   };
@@ -413,30 +417,30 @@ export default function OwnerBookings() {
                             {getStatusIcon(booking)}
                             <div className="ml-3">
                               <div className="text-sm font-medium text-gray-900 dark:text-white">
-                                {booking.user?.fullName}
+                                {booking.user?.fullName || 'N/A'}
                               </div>
                               <div className="text-sm text-gray-500 dark:text-gray-400">
-                                {booking.user?.email}
+                                {booking.user?.email || 'N/A'}
                               </div>
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900 dark:text-white">
-                            {booking.court?.name}
+                            {booking.court?.name || 'N/A'}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900 dark:text-white">
-                            {new Date(booking.date).toLocaleDateString()}
+                            {booking.date ? new Date(booking.date).toLocaleDateString() : 'N/A'}
                           </div>
                           <div className="text-sm text-gray-500 dark:text-gray-400">
-                            {booking.startTime} - {booking.endTime}
+                            {booking.startTime && booking.endTime ? `${booking.startTime} - ${booking.endTime}` : 'N/A'}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm font-medium text-gray-900 dark:text-white">
-                            ₹{booking.priceTotal}
+                            ₹{booking.priceTotal || 0}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -458,7 +462,7 @@ export default function OwnerBookings() {
                                     handleApprovalAction(booking._id, 'approve', notes);
                                   }
                                 }}
-                                className="text-blue-600 hover:text-blue-900 bg-blue-100 px-2 py-1 rounded text-xs hover:bg-blue-200"
+                                className="text-blue-600 hover:text-blue-900 bg-green-100 px-2 py-1 rounded text-xs hover:bg-green-200"
                               >
                                 Approve with Notes
                               </button>

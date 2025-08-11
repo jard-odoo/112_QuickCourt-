@@ -20,8 +20,9 @@ export default function MyBookings() {
     try {
       setLoading(true);
       const response = await axios.get("/api/v1/bookings/my-bookings");
-      setBookings(response.data.data.bookings);
+      setBookings(response.data.data.bookings || []);
     } catch (err) {
+      console.error("Error fetching bookings:", err);
       setError(err.response?.data?.message || "Failed to fetch bookings");
     } finally {
       setLoading(false);
@@ -34,6 +35,7 @@ export default function MyBookings() {
       alert("Payment processed successfully! Your booking is now confirmed.");
       fetchBookings(); // Refresh the list
     } catch (err) {
+      console.error("Payment error:", err);
       alert(err.response?.data?.message || "Payment failed. Please try again.");
     }
   };
@@ -223,7 +225,7 @@ export default function MyBookings() {
                         {booking.court?.venue?.name || 'Venue'} - {booking.court?.name || 'Court'}
                       </h3>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Booking ID: {booking._id.slice(-8).toUpperCase()}
+                        Booking ID: {booking._id ? booking._id.slice(-8).toUpperCase() : 'N/A'}
                       </p>
                     </div>
                   </div>
@@ -236,14 +238,14 @@ export default function MyBookings() {
                       <FaCalendarAlt className="text-blue-500" />
                       <span className="text-gray-600 dark:text-gray-400">Date:</span>
                       <span className="font-medium">
-                        {new Date(booking.date).toLocaleDateString()}
+                        {booking.date ? new Date(booking.date).toLocaleDateString() : 'N/A'}
                       </span>
                     </div>
                     <div className="flex items-center space-x-3">
                       <FaClock className="text-blue-500" />
                       <span className="text-gray-600 dark:text-gray-400">Time:</span>
                       <span className="font-medium">
-                        {booking.startTime} - {booking.endTime}
+                        {booking.startTime && booking.endTime ? `${booking.startTime} - ${booking.endTime}` : 'N/A'}
                       </span>
                     </div>
                     <div className="flex items-center space-x-3">
@@ -258,13 +260,13 @@ export default function MyBookings() {
                     <div className="flex justify-between">
                       <span className="text-gray-600 dark:text-gray-400">Total Amount:</span>
                       <span className="font-semibold text-green-600 dark:text-green-400">
-                        ₹{booking.priceTotal}
+                        ₹{booking.priceTotal || 0}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600 dark:text-gray-400">Created:</span>
                       <span className="font-medium">
-                        {new Date(booking.createdAt).toLocaleDateString()}
+                        {booking.createdAt ? new Date(booking.createdAt).toLocaleDateString() : 'N/A'}
                       </span>
                     </div>
                     {booking.ownerNotes && (

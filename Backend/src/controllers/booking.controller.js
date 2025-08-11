@@ -332,7 +332,7 @@ export const getAllBookings = asyncHandler(async (req, res) => {
       }
     }, "All bookings fetched successfully")
   );
-}); 
+});
 
 // =================== APPROVE/REJECT BOOKING (Owner) ===================
 export const updateBookingApproval = asyncHandler(async (req, res) => {

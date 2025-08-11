@@ -26,6 +26,21 @@ const VenueSchema = new mongoose.Schema(
       required: [true, "Location is required"],
       trim: true,
     },
+    address: {
+      type: String,
+      required: [true, "Address is required"],
+      trim: true,
+    },
+    city: {
+      type: String,
+      required: [true, "City is required"],
+      trim: true,
+    },
+    state: {
+      type: String,
+      required: [true, "State is required"],
+      trim: true,
+    },
     sports_supported: [{
       type: String,
       required: [true, "At least one sport must be supported"],
@@ -73,6 +88,14 @@ const VenueSchema = new mongoose.Schema(
       type: String,
       enum: ["pending", "approved", "rejected"],
       default: "approved" // Auto-approve for now, can be changed to "pending" if admin approval is needed
+    },
+    isApproved: {
+      type: Boolean,
+      default: true,
+      // This field is used for backward compatibility and matches the status field
+      get: function() {
+        return this.status === "approved";
+      }
     },
     rating: {
       type: Number,

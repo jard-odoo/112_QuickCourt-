@@ -25,6 +25,7 @@ export default function OwnerDashboard() {
           setSelectedVenue(venuesRes.data.data.venues[0]._id);
         }
       } catch (err) {
+        console.error("Error fetching dashboard data:", err);
         setError(err.response?.data?.message || "Failed to load dashboard");
       } finally {
         setLoading(false);
@@ -45,9 +46,10 @@ export default function OwnerDashboard() {
     setApprovalsLoading(true);
     try {
       const res = await axios.get(`/api/v1/owner/venues/${selectedVenue}/pending-approvals`);
-      setPendingApprovals(res.data.data.bookings);
+      setPendingApprovals(res.data.data.bookings || []);
     } catch (err) {
       console.error("Failed to fetch pending approvals:", err);
+      setPendingApprovals([]);
     } finally {
       setApprovalsLoading(false);
     }
@@ -67,6 +69,7 @@ export default function OwnerDashboard() {
       // Show success message
       alert(`Booking ${action}d successfully!`);
     } catch (err) {
+      console.error("Approval action error:", err);
       alert(err.response?.data?.message || `Failed to ${action} booking`);
     }
   };
@@ -80,6 +83,7 @@ export default function OwnerDashboard() {
       
       alert("Payment confirmed successfully!");
     } catch (err) {
+      console.error("Payment confirmation error:", err);
       alert(err.response?.data?.message || "Failed to confirm payment");
     }
   };
@@ -181,29 +185,29 @@ export default function OwnerDashboard() {
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div>
                                 <div className="text-sm font-medium text-gray-900">
-                                  {booking.user?.fullName}
+                                  {booking.user?.fullName || 'N/A'}
                                 </div>
                                 <div className="text-sm text-gray-500">
-                                  {booking.user?.email}
+                                  {booking.user?.email || 'N/A'}
                                 </div>
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="text-sm text-gray-900">
-                                {booking.court?.name}
+                                {booking.court?.name || 'N/A'}
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="text-sm text-gray-900">
-                                {new Date(booking.date).toLocaleDateString()}
+                                {booking.date ? new Date(booking.date).toLocaleDateString() : 'N/A'}
                               </div>
                               <div className="text-sm text-gray-500">
-                                {booking.startTime} - {booking.endTime}
+                                {booking.startTime && booking.endTime ? `${booking.startTime} - ${booking.endTime}` : 'N/A'}
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="text-sm font-medium text-gray-900">
-                                ₹{booking.priceTotal}
+                                ₹{booking.priceTotal || 0}
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
@@ -216,7 +220,7 @@ export default function OwnerDashboard() {
                                   ? 'bg-red-100 text-red-800'
                                   : 'bg-blue-100 text-blue-800'
                               }`}>
-                                {booking.approvalStatus.charAt(0).toUpperCase() + booking.approvalStatus.slice(1)}
+                                {booking.approvalStatus ? (booking.approvalStatus.charAt(0).toUpperCase() + booking.approvalStatus.slice(1)) : 'Unknown'}
                               </span>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
