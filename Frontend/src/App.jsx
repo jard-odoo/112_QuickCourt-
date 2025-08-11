@@ -22,8 +22,8 @@ import Documentation from "./pages/Documentation";
 import Venues from "./pages/Venues";
 import VenuePostingForm from "./Components/VenuePostingForm";
 // New pages
-import SingleVenue from "./pages/SingleVenue";
-import Booking from "./pages/Booking";
+import VenueDetailPage from "./Components/VenueDetailPage";
+import BookingPage from "./Components/BookingPage";
 import MyBookings from "./pages/MyBookings";
 import OwnerDashboard from "./pages/OwnerDashboard";
 import FacilityManagement from "./pages/FacilityManagement";
@@ -91,9 +91,9 @@ function App() {
         />
         <Route path="/Documentation" element={<Documentation />} />
         <Route path="/venues" element={<Venues />} />
-        <Route path="/venue/:venueId" element={<SingleVenue />} />
+        <Route path="/venue/:venueId" element={<VenueDetailPage />} />
         <Route path="/post-venue" element={<ProtectedRoute><VenuePostingForm /></ProtectedRoute>} />
-        <Route path="/booking" element={<ProtectedRoute><Booking /></ProtectedRoute>} />
+        <Route path="/booking/:venueId" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />
         <Route path="/mybookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
 
         {/* Protected Routes */}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import ThemeToggle from "../Components/ThemeToggle";
 import axios from "../axios";
@@ -205,7 +206,13 @@ export default function Venues() {
                   <div className="mb-4 text-sm font-medium">
                     Price: ₹{v.price_per_hour || "-"}
                   </div>
-                  <div className="mt-auto">
+                  <div className="mt-auto space-y-2">
+                    <Link
+                      to={`/venue/${v._id || v.id}`}
+                      className="block w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition-colors text-center"
+                    >
+                      View Details
+                    </Link>
                     <button className="w-full bg-black text-white dark:bg-white dark:text-black py-2 rounded hover:opacity-90">
                       Book Now
                     </button>
