@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useTheme } from "../context/ThemeContext";
+import ThemeToggle from "../Components/ThemeToggle";
 
 // Dummy venue data (from Home Page above)
 const venues = [
@@ -67,7 +69,7 @@ const sportsOptions = [
 ];
 
 export default function Venues() {
-  const [darkMode, setDarkMode] = useState(false);
+  const { theme } = useTheme();
   const [search, setSearch] = useState("");
   const [selectedSports, setSelectedSports] = useState([]);
   const [price, setPrice] = useState(2000);
@@ -100,11 +102,14 @@ export default function Venues() {
   return (
     <div
       className={
-        darkMode
+        theme === "dark"
           ? "bg-black text-white min-h-screen"
           : "bg-white text-black min-h-screen"
       }
     >
+      <div className="flex justify-end p-4">
+        <ThemeToggle />
+      </div>
       {/* Header */}
       
 

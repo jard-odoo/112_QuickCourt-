@@ -7,6 +7,7 @@ import "./index.css";
 import { AuthProvider } from "./context/AuthContex";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { ThemeProvider } from "./context/ThemeContext";
 
 const rootElement = document.getElementById("root");
 const root = createRoot(rootElement);
@@ -14,10 +15,12 @@ const root = createRoot(rootElement);
 root.render(
   <StrictMode>
     <Router>
-      <AuthProvider>
-        <App />
-        <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover theme="colored" />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <App />
+          <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick pauseOnFocusLoss draggable pauseOnHover theme="colored" />
+        </AuthProvider>
+      </ThemeProvider>
     </Router>
   </StrictMode>
 );

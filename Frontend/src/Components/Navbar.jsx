@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContex";
 import { motion, AnimatePresence } from "motion/react";
-
+import { useTheme } from "../context/ThemeContext";
+import ThemeToggle from "./ThemeToggle";
 
 
 function Avatar({ src, alt, name }) {
@@ -45,6 +46,9 @@ function Avatar({ src, alt, name }) {
 function UserMenu({ userId, onLogout }) {
   return (
     <div className="absolute right-0 mt-3 origin-top-right w-56 rounded-xl bg-black/95 border border-white/10 shadow-2xl p-1 backdrop-blur-xl z-50">
+      <div className="px-5 py-3 border-b border-white/10 mb-1 flex justify-center">
+        <ThemeToggle />
+      </div>
       <Link to={`/user/${userId}`} className=" px-5 py-3 rounded-lg hover:bg-white/5 transition-all text-white/90 hover:text-white flex items-center gap-3">
         <User className="w-4 h-4" />
         <span>View Profile</span>
@@ -61,6 +65,7 @@ function UserMenu({ userId, onLogout }) {
 }
 
 export default function Navbar({ unreadCount = 0 }) {
+  const { theme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -88,19 +93,24 @@ export default function Navbar({ unreadCount = 0 }) {
   }, [userMenuOpen]);
 
   return (
-    <nav className="fixed w-full z-50 bg-black/95 border-b border-white/10 backdrop-blur-2xl shadow-2xl">
+    <nav className={
+      `fixed w-full z-50 border-b backdrop-blur-2xl shadow-2xl ` +
+      (theme === "dark"
+        ? "bg-black text-white border-white/10"
+        : "bg-white text-black border-black/10")
+    }>
       <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
         {/* Logo */}
         <Link to="/" className="flex items-center space-x-2">
           
-          <span className="font-extrabold text-2xl tracking-tight text-white">
+          <span className={theme === "dark" ? "font-extrabold text-2xl tracking-tight text-white" : "font-extrabold text-2xl tracking-tight text-black"}>
             QuickCourt
           </span>
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center space-x-8 text-sm font-medium text-white/80">
-          <Link to="/" className="hover:text-white transition">Home</Link>
+        <div className={"hidden md:flex items-center space-x-8 text-sm font-medium " + (theme === "dark" ? "text-white/80" : "text-black/80") }>
+          <Link to="/" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Home</Link>
         </div>
 
         {/* Right Side */}
@@ -110,7 +120,7 @@ export default function Navbar({ unreadCount = 0 }) {
           {currentUser ? (
             <>
               <div className="relative group">
-                <Bell className="w-6 h-6 cursor-pointer text-white" />
+                <Bell className={theme === "dark" ? "w-6 h-6 cursor-pointer text-white" : "w-6 h-6 cursor-pointer text-black"} />
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full px-1">
                     {unreadCount}
@@ -146,10 +156,12 @@ export default function Navbar({ unreadCount = 0 }) {
           ) : (
             // Not authenticated: show Login/Register
             <>
-              <Link to="/login" className="text-sm font-semibold text-white hover:text-white/80 transition">Login</Link>
+              <Link to="/login" className={theme === "dark" ? "text-sm font-semibold text-white hover:text-white/80 transition" : "text-sm font-semibold text-black hover:text-black/80 transition"}>Login</Link>
               <Link
                 to="/signup"
-                className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200"
+                className={theme === "dark"
+                  ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200"
+                  : "bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200"}
               >
                 Register
               </Link>
@@ -159,22 +171,22 @@ export default function Navbar({ unreadCount = 0 }) {
 
         {/* Mobile Menu Button */}
         <button
-          className="md:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 transition"
+          className={"md:hidden p-2 rounded-xl transition " + (theme === "dark" ? "bg-white/10 hover:bg-white/20" : "bg-black/10 hover:bg-black/20")}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle menu"
         >
-          <Menu className="w-6 h-6 text-white" />
+          <Menu className={theme === "dark" ? "w-6 h-6 text-white" : "w-6 h-6 text-black"} />
         </button>
       </div>
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden bg-black/95 border-t border-white/10 flex flex-col items-center py-4 space-y-4 text-white text-sm font-medium backdrop-blur-2xl">
-          <Link to="/" className="hover:text-white/80 transition">Home</Link>
+        <div className={"md:hidden flex flex-col items-center py-4 space-y-4 text-sm font-medium backdrop-blur-2xl " + (theme === "dark" ? "bg-black text-white border-white/10" : "bg-white text-black border-black/10") }>
+          <Link to="/" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Home</Link>
           {!currentUser && (
             <>
-              <Link to="/login" className="hover:text-white/80 transition">Login</Link>
-              <Link to="/signup" className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200">Register</Link>
+              <Link to="/login" className={theme === "dark" ? "hover:text-white/80 transition" : "hover:text-black/80 transition"}>Login</Link>
+              <Link to="/signup" className={theme === "dark" ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200" : "bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-200"}>Register</Link>
             </>
           )}
         </div>

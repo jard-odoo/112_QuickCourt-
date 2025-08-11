@@ -1,4 +1,6 @@
 import React, { useState, useRef } from "react";
+import { useTheme } from "../context/ThemeContext";
+import ThemeToggle from "../Components/ThemeToggle";
 
 // Sample Data
 const venues = [
@@ -56,9 +58,7 @@ const sports = [
 ];
 
 export default function Home() {
-  const [darkMode, setDarkMode] = useState(false);
-  const toggleTheme = () => setDarkMode(!darkMode);
-
+  const { theme } = useTheme();
   const carouselRef = useRef(null);
 
   const scrollCarousel = (direction) => {
@@ -82,12 +82,14 @@ export default function Home() {
   return (
     <div
       className={
-        darkMode
+        theme === "dark"
           ? "bg-black text-white min-h-screen"
           : "bg-white text-black min-h-screen"
       }
     >
-      
+      <div className="flex justify-end p-4">
+        <ThemeToggle />
+      </div>
 
       {/* HERO Section: Two-column layout */}
       <section className="w-full py-12 px-4 flex flex-col md:flex-row items-center max-w-7xl mx-auto gap-10">
