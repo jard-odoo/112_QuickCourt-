@@ -50,7 +50,7 @@ export default function Profile() {
         if (userId === currentUser?._id || !userId) {
           setUser(currentUser);
         } else {
-          // TODO: Fetch user data from API if viewing other user's profile
+         
           setUser(null);
         }
       } catch (error) {
@@ -142,7 +142,7 @@ export default function Profile() {
   };
 
   return (
-    <div className="min-h-screen bg-yellow-50  text-black font-sans antialiased flex flex-col">
+    <div className="min-h-screen bg-gray-600  text-black font-sans antialiased flex flex-col">
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col h-full">
         {/* Header */}
         <div className="flex items-center justify-between mt-7 mb-8">
@@ -155,8 +155,8 @@ export default function Profile() {
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-neutral-800">Profile</h1>
-              <p className="text-neutral-700 text-sm">
+              <h1 className="text-2xl md:text-3xl font-bold text-black">Profile</h1>
+              <p className="text-black text-sm">
                 {userId === currentUser?._id ? "Your personal profile" : "User information"}
               </p>
             </div>

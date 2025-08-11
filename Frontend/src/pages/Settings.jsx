@@ -205,7 +205,7 @@ export default function Settings() {
   ];
 
   return (
-    <div className="min-h-screen bg-yellow-50 pt-20">
+    <div className="min-h-screen bg-gray-600 pt-20">
       <div className="max-w-6xl mx-auto px-6 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -218,7 +218,7 @@ export default function Settings() {
             </Link>
             <div>
               <h1 className="text-2xl font-semibold text-gray-900">
-                Settings
+                
               </h1>
               <p className="text-gray-600">
                 Manage your account and preferences

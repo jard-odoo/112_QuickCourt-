@@ -39,15 +39,9 @@ export default function AdminHome() {
       description:
         "Handle reported issues, content moderation, and dispute resolutions.",
     },
+    
     {
-      to: "/admin/settings",
-      label: "System Settings",
-      icon: <FaCogs className="text-3xl text-white mb-3" />,
-      description:
-        "Configure platform settings, features, and system-wide parameters.",
-    },
-    {
-      to: "/admin/profile",
+      to: "/user/${userId}",
       label: "Admin Profile",
       icon: <FaUserCog className="text-3xl text-white mb-3" />,
       description: "Update your administrator profile and security settings.",
@@ -59,7 +53,7 @@ export default function AdminHome() {
       {/* HEADER */}
       <header className="w-full px-8 py-5 bg-white/10 backdrop-blur-lg border-b border-white/20 shadow-md">
         <div className="max-w-6xl mx-auto text-2xl font-bold">
-          ⚙️ Admin Control Panel
+          Admin Control Panel
         </div>
       </header>
 
@@ -84,9 +78,7 @@ export default function AdminHome() {
       </main>
 
       {/* FOOTER */}
-      <footer className="w-full px-6 py-4 bg-white/10 backdrop-blur-lg border-t border-white/20 text-center text-gray-400 text-sm">
-        © {new Date().getFullYear()} QuickCourt. All rights reserved.
-      </footer>
+     
     </div>
   );
 }

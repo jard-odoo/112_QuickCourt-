@@ -15,7 +15,20 @@ export default function FacilityManagement() {
       setLoading(true);
       try {
         const res = await axios.get("/api/v1/owner/venues");
-        setVenues(res.data.data || []);
+
+        // DEBUG: Check what data is coming back from API
+        console.log("Venues response data:", res.data.data);
+
+        // Defensive: if res.data.data is an array, set it, else empty array
+        if (Array.isArray(res.data.data)) {
+          setVenues(res.data.data);
+        } else if (res.data.data && Array.isArray(res.data.data.venues)) {
+          // In case API sends object with .venues array inside
+          setVenues(res.data.data.venues);
+        } else {
+          setVenues([]);
+          setError("Unexpected data format received for venues");
+        }
       } catch (err) {
         setError(err.response?.data?.message || "Failed to load venues");
       } finally {
@@ -81,7 +94,7 @@ export default function FacilityManagement() {
           <p className="text-gray-300">Loading facilities...</p>
         ) : error ? (
           <p className="text-red-400">{error}</p>
-        ) : (
+        ) : Array.isArray(venues) && venues.length > 0 ? (
           <>
             <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 shadow-lg">
               <h3 className="text-xl font-semibold mb-4">Your Venues</h3>
@@ -160,12 +173,10 @@ export default function FacilityManagement() {
               </button>
             </form>
           </>
+        ) : (
+          <p>No venues available.</p>
         )}
       </main>
-
-      <footer className="px-6 py-4 bg-white/10 backdrop-blur-lg border-t border-white/20 text-center text-gray-400 text-sm">
-        © {new Date().getFullYear()} QuickCourt. All rights reserved.
-      </footer>
     </div>
   );
 }

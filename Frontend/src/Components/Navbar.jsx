@@ -114,7 +114,7 @@ export default function Navbar({ unreadCount = 0 }) {
           {currentUser && currentUser.role === "user" && (
             <>
               <Link to="/venues" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>Venues</Link>
-              <Link to="/mybookings" className={theme === "dark" ? "hover:text-white transition" : "hover:text-black transition"}>My Bookings</Link>
+              
             </>
           )}
           {currentUser && currentUser.role === "owner" && (

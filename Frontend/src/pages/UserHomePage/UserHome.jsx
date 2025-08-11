@@ -5,7 +5,7 @@ import HomeVenues from "../../Components/HomeVenues";
 export default function UserHome({ currentUser }) {
   const quickActions = [
     { to: "/venues", label: "Browse All Venues" },
-    { to: "/mybookings", label: "My Bookings" },
+   
     { to: `/user/${currentUser._id}`, label: "My Profile" },
   ];
 
@@ -13,7 +13,7 @@ export default function UserHome({ currentUser }) {
     <div className="bg-black min-h-screen flex flex-col text-white">
       <header className="w-full px-8 py-5 bg-white/10 backdrop-blur-lg border-b border-white/20 shadow-md">
         <div className="max-w-6xl mx-auto text-2xl font-bold">
-          👋 Welcome, {currentUser.fullName || "User"}!
+          Welcome, {currentUser.fullName || "User"}!
         </div>
       </header>
 
@@ -40,9 +40,7 @@ export default function UserHome({ currentUser }) {
         </section>
       </main>
 
-      <footer className="w-full px-6 py-4 bg-white/10 backdrop-blur-lg border-t border-white/20 text-center text-gray-400 text-sm">
-        © {new Date().getFullYear()} QuickCourt. All rights reserved.
-      </footer>
+      
     </div>
   );
 }

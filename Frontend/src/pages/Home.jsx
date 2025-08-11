@@ -50,9 +50,7 @@ export default function Home() {
         <ThemeToggle />
       </header>
       <main className="flex-grow">{dashboard}</main>
-      <footer className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-        &copy; {new Date().getFullYear()} QuickCourt. All rights reserved.
-      </footer>
+      
     </div>
   );
 }

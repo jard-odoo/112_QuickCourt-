@@ -261,20 +261,20 @@ export default function OwnerBookings() {
   }
 
   return (
-    <div className={`min-h-screen py-8 px-4 ${theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
+    <div className={`min-h-screen py-8 px-4 ${theme === 'dark' ? 'bg-black text-white' : 'bg-gray-50 text-gray-900'}`}>
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold mb-6">Manage Venue Bookings</h1>
+        <h1 className="text-3xl font-bold pt-10 mb-6">Manage Venue Bookings</h1>
         
         {/* Venue Selection */}
         <div className="mb-6">
-          <label htmlFor="venue-select" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label htmlFor="venue-select" className="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-2">
             Select Venue
           </label>
           <select
             id="venue-select"
             value={selectedVenue}
             onChange={(e) => setSelectedVenue(e.target.value)}
-            className="block w-full max-w-xs px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+            className="block w-full max-w-xs px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
           >
             {venues.map((venue) => (
               <option key={venue._id} value={venue._id}>

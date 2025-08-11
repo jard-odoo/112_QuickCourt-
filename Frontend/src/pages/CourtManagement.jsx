@@ -13,7 +13,8 @@ export default function CourtManagement() {
   const [venues, setVenues] = useState([]);
   const [selectedVenue, setSelectedVenue] = useState(venueIdFromQuery || "");
   const [courts, setCourts] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loadingVenues, setLoadingVenues] = useState(false);
+  const [loadingCourts, setLoadingCourts] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
@@ -23,60 +24,84 @@ export default function CourtManagement() {
   });
   const [editingCourt, setEditingCourt] = useState(null);
 
+  // Fetch venues on mount
   useEffect(() => {
     const fetchVenues = async () => {
+      setLoadingVenues(true);
+      setError("");
       try {
         const res = await axios.get("/api/v1/owner/venues");
-        setVenues(res.data.data || []);
+        setVenues(Array.isArray(res.data.data) ? res.data.data : []);
       } catch {
         setError("Failed to load venues");
+      } finally {
+        setLoadingVenues(false);
       }
     };
     fetchVenues();
   }, []);
 
+  // If venueIdFromQuery exists and venues loaded, select it
   useEffect(() => {
     if (venueIdFromQuery && venues.length > 0) {
       setSelectedVenue(venueIdFromQuery);
     }
   }, [venueIdFromQuery, venues]);
 
+  // Fetch courts when selectedVenue changes
   useEffect(() => {
     const fetchCourts = async () => {
-      if (!selectedVenue) return;
-      setLoading(true);
+      if (!selectedVenue) {
+        setCourts([]);
+        return;
+      }
+      setLoadingCourts(true);
       setError("");
       try {
         const res = await axios.get(
           `/api/v1/court/venues/${selectedVenue}/courts`
         );
-        setCourts(res.data.data || []);
+        setCourts(Array.isArray(res.data.data) ? res.data.data : []);
       } catch {
         setError("Failed to load courts");
       } finally {
-        setLoading(false);
+        setLoadingCourts(false);
       }
     };
     fetchCourts();
   }, [selectedVenue]);
 
+  // Handle form field changes
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
+  // Submit new or edited court
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!selectedVenue) {
+      alert("Please select a venue first.");
+      return;
+    }
     try {
       if (editingCourt) {
         await axios.put(`/api/v1/court/${editingCourt._id}`, form);
       } else {
         await axios.post(`/api/v1/court/venues/${selectedVenue}/courts`, form);
       }
-      window.location.reload();
+      // Reset form & editing state
+      setForm({ name: "", sportType: "", pricePerHour: "", operatingHours: "" });
+      setEditingCourt(null);
+      // Reload courts list
+      const res = await axios.get(
+        `/api/v1/court/venues/${selectedVenue}/courts`
+      );
+      setCourts(Array.isArray(res.data.data) ? res.data.data : []);
     } catch {
       alert("Failed to save court");
     }
   };
 
+  // Load court info into form for editing
   const handleEdit = (court) => {
     setEditingCourt(court);
     setForm({
@@ -87,11 +112,17 @@ export default function CourtManagement() {
     });
   };
 
+  // Delete court and refresh list
   const handleDelete = async (courtId) => {
     if (!window.confirm("Delete this court?")) return;
     try {
       await axios.delete(`/api/v1/court/${courtId}`);
-      window.location.reload();
+      setCourts((prev) => prev.filter((court) => court._id !== courtId));
+      // Clear edit form if deleted court was being edited
+      if (editingCourt && editingCourt._id === courtId) {
+        setEditingCourt(null);
+        setForm({ name: "", sportType: "", pricePerHour: "", operatingHours: "" });
+      }
     } catch {
       alert("Failed to delete court");
     }
@@ -101,9 +132,7 @@ export default function CourtManagement() {
     <div className="bg-black min-h-screen flex flex-col text-white">
       {/* HEADER */}
       <header className="px-8 py-5 bg-white/10 backdrop-blur-lg border-b border-white/20 shadow-md">
-        <div className="max-w-6xl mx-auto text-2xl font-bold">
-          🎾 Court Management
-        </div>
+        <div className="max-w-6xl mx-auto text-2xl font-bold">🎾 Court Management</div>
       </header>
 
       {/* MAIN */}
@@ -111,22 +140,26 @@ export default function CourtManagement() {
         {/* Venue Selection */}
         <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 shadow-lg">
           <label className="text-gray-300 block mb-2">Select Venue</label>
-          <select
-            value={selectedVenue}
-            onChange={(e) => setSelectedVenue(e.target.value)}
-            className="w-full bg-transparent border border-white/30 rounded-lg px-4 py-2 text-white"
-          >
-            <option value="">-- Select Venue --</option>
-            {venues.map((v) => (
-              <option key={v._id} value={v._id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
+          {loadingVenues ? (
+            <p className="text-gray-300">Loading venues...</p>
+          ) : (
+            <select
+              value={selectedVenue}
+              onChange={(e) => setSelectedVenue(e.target.value)}
+              className="w-full bg-transparent border border-white/30 rounded-lg px-4 py-2 text-white"
+            >
+              <option value="">-- Select Venue --</option>
+              {venues.map((v) => (
+                <option key={v._id} value={v._id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         {/* Courts List */}
-        {loading ? (
+        {loadingCourts ? (
           <p className="text-gray-300">Loading courts...</p>
         ) : error ? (
           <p className="text-red-400">{error}</p>
@@ -134,32 +167,36 @@ export default function CourtManagement() {
           selectedVenue && (
             <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6 shadow-lg">
               <h3 className="text-xl font-semibold mb-4">Courts</h3>
-              <ul className="space-y-3">
-                {courts.map((court) => (
-                  <li
-                    key={court._id}
-                    className="flex justify-between items-center border-b border-white/10 pb-2"
-                  >
-                    <span>
-                      {court.name} — ₹{court.pricePerHour}/hr
-                    </span>
-                    <div className="space-x-3">
-                      <button
-                        onClick={() => handleEdit(court)}
-                        className="bg-white/10 border border-white/30 px-3 py-1 rounded hover:bg-white/20"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDelete(court._id)}
-                        className="bg-red-500 px-3 py-1 rounded hover:bg-red-600"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {courts.length === 0 ? (
+                <p>No courts found.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {courts.map((court) => (
+                    <li
+                      key={court._id}
+                      className="flex justify-between items-center border-b border-white/10 pb-2"
+                    >
+                      <span>
+                        {court.name} — ₹{court.pricePerHour}/hr
+                      </span>
+                      <div className="space-x-3">
+                        <button
+                          onClick={() => handleEdit(court)}
+                          className="bg-white/10 border border-white/30 px-3 py-1 rounded hover:bg-white/20"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(court._id)}
+                          className="bg-red-500 px-3 py-1 rounded hover:bg-red-600"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )
         )}
