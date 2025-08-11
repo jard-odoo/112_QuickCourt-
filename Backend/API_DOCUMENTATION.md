@@ -1,425 +1,528 @@
-# QuickCourt Venue API Documentation
+# QuickCourt API Documentation
+
+## Overview
+QuickCourt is a local sports booking platform that enables sports enthusiasts to book local sports facilities and create or join matches with others in their area.
 
 ## Base URL
 ```
-http://localhost:8000/api/v1/venues
+http://localhost:8000/api/v1
 ```
 
 ## Authentication
-Most endpoints require a valid JWT token in the Authorization header:
+Most endpoints require JWT authentication. Include the access token in the Authorization header:
 ```
-Authorization: Bearer <your_jwt_token>
+Authorization: Bearer <access_token>
 ```
 
-## Endpoints
+## User Roles
+- **user**: Regular sports enthusiast
+- **owner**: Facility owner
+- **admin**: Platform administrator
+- **guest**: Guest user (limited access)
+
+---
+
+## 🔐 Authentication Routes
+
+### 1. User Registration
+```http
+POST /auth/register
+```
+**Body:**
+```json
+{
+  "fullName": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "profilePic": "https://example.com/avatar.jpg",
+  "role": "user"
+}
+```
+**Response:** User created, email verification required
+
+### 2. Send OTP
+```http
+POST /otp/send
+```
+**Body:**
+```json
+{
+  "email": "john@example.com"
+}
+```
+**Response:** OTP sent to email
+
+### 3. Verify OTP & Complete Registration
+```http
+POST /auth/verify-email
+```
+**Body:**
+```json
+{
+  "email": "john@example.com",
+  "otp": "123456"
+}
+```
+**Response:** Email verified, user logged in with tokens
+
+### 4. User Login
+```http
+POST /auth/login
+```
+**Body:**
+```json
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+**Response:** Access and refresh tokens
+
+### 5. Guest Login
+```http
+POST /auth/guest-login
+```
+**Response:** Guest user created and logged in
+
+### 6. Refresh Token
+```http
+POST /auth/refresh-token
+```
+**Response:** New access token
+
+### 7. Logout
+```http
+POST /auth/logout
+```
+**Headers:** Authorization required
+**Response:** User logged out
+
+### 8. Get Current User
+```http
+GET /auth/me
+```
+**Headers:** Authorization required
+**Response:** Current user details
+
+---
+
+## 🏟️ Venue Routes
 
 ### 1. Get All Venues (Public)
-**GET** `/api/v1/venues`
-
+```http
+GET /venues?page=1&limit=10&search=badminton&sportType=badminton&city=Mumbai&minPrice=100&maxPrice=500
+```
 **Query Parameters:**
-- `page` (optional): Page number (default: 1)
-- `limit` (optional): Items per page (default: 10)
-- `search` (optional): Search in name and description
-- `sportType` (optional): Filter by sport type
-- `city` (optional): Filter by city
-- `state` (optional): Filter by state
-- `minPrice` (optional): Minimum price per hour
-- `maxPrice` (optional): Maximum price per hour
-- `isApproved` (optional): Filter by approval status (default: true)
-
-**Example:**
-```bash
-GET /api/v1/venues?page=1&limit=5&sportType=basketball&city=New York&minPrice=20&maxPrice=100
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "venues": [
-      {
-        "_id": "venue_id",
-        "name": "Downtown Basketball Court",
-        "sportType": "basketball",
-        "description": "Professional basketball court in downtown area",
-        "address": "123 Main St",
-        "city": "New York",
-        "state": "NY",
-        "lat": 40.7128,
-        "lng": -74.0060,
-        "pricePerHour": 50,
-        "imageUrl": "https://example.com/image.jpg",
-        "isApproved": true,
-        "owner": {
-          "_id": "owner_id",
-          "fullName": "John Doe",
-          "email": "john@example.com"
-        },
-        "createdAt": "2024-01-01T00:00:00.000Z",
-        "updatedAt": "2024-01-01T00:00:00.000Z"
-      }
-    ],
-    "pagination": {
-      "currentPage": 1,
-      "totalPages": 5,
-      "total": 50,
-      "hasNext": true,
-      "hasPrev": false
-    }
-  },
-  "message": "Venues fetched successfully"
-}
-```
+- `page`: Page number (default: 1)
+- `limit`: Items per page (default: 10)
+- `search`: Search in name/description
+- `sportType`: Filter by sport type
+- `city`: Filter by city
+- `minPrice`: Minimum price per hour
+- `maxPrice`: Maximum price per hour
 
 ### 2. Get Venue by ID (Public)
-**GET** `/api/v1/venues/:venueId`
-
-**Example:**
-```bash
-GET /api/v1/venues/64f1a2b3c4d5e6f7g8h9i0j1
+```http
+GET /venues/:venueId
 ```
+**Response:** Venue details with courts and reviews
 
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "_id": "venue_id",
-    "name": "Downtown Basketball Court",
-    "sportType": "basketball",
-    "description": "Professional basketball court in downtown area",
-    "address": "123 Main St",
-    "city": "New York",
-    "state": "NY",
-    "lat": 40.7128,
-    "lng": -74.0060,
-    "pricePerHour": 50,
-    "imageUrl": "https://example.com/image.jpg",
-    "isApproved": true,
-    "owner": {
-      "_id": "owner_id",
-      "fullName": "John Doe",
-      "email": "john@example.com"
-    },
-    "courts": [
-      {
-        "_id": "court_id",
-        "name": "Court 1",
-        "pricePerHour": 50
-      }
-    ],
-    "reviews": [
-      {
-        "_id": "review_id",
-        "rating": 5,
-        "comment": "Great court!",
-        "user": {
-          "_id": "user_id",
-          "fullName": "Jane Smith"
-        },
-        "createdAt": "2024-01-01T00:00:00.000Z"
-      }
-    ],
-    "images": [
-      {
-        "_id": "image_id",
-        "imageUrl": "https://example.com/image1.jpg",
-        "uploadedAt": "2024-01-01T00:00:00.000Z"
-      }
-    ],
-    "avgRating": 4.5,
-    "reviewCount": 10,
-    "createdAt": "2024-01-01T00:00:00.000Z",
-    "updatedAt": "2024-01-01T00:00:00.000Z"
-  },
-  "message": "Venue details fetched successfully"
-}
+### 3. Create Venue (Owner/Admin)
+```http
+POST /venues
 ```
-
-### 3. Create Venue (Owner/Admin Only)
-**POST** `/api/v1/venues`
-
-**Headers:**
-```
-Authorization: Bearer <jwt_token>
-Content-Type: application/json
-```
-
+**Headers:** Authorization required
 **Body:**
 ```json
 {
-  "name": "Downtown Basketball Court",
-  "sportType": "basketball",
-  "description": "Professional basketball court in downtown area",
-  "address": "123 Main St",
-  "city": "New York",
-  "state": "NY",
-  "lat": 40.7128,
-  "lng": -74.0060,
-  "pricePerHour": 50,
-  "imageUrl": "https://example.com/image.jpg"
+  "name": "Sports Complex",
+  "sportType": "badminton",
+  "description": "Professional badminton courts",
+  "address": "123 Sports Street",
+  "city": "Mumbai",
+  "state": "Maharashtra",
+  "lat": 19.0760,
+  "lng": 72.8777,
+  "pricePerHour": 200,
+  "amenities": ["parking", "shower", "changing_room"],
+  "operatingHours": {
+    "monday": {"open": "06:00", "close": "22:00"},
+    "tuesday": {"open": "06:00", "close": "22:00"}
+  }
 }
 ```
 
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "_id": "venue_id",
-    "name": "Downtown Basketball Court",
-    "sportType": "basketball",
-    "description": "Professional basketball court in downtown area",
-    "address": "123 Main St",
-    "city": "New York",
-    "state": "NY",
-    "lat": 40.7128,
-    "lng": -74.0060,
-    "pricePerHour": 50,
-    "imageUrl": "https://example.com/image.jpg",
-    "isApproved": false,
-    "owner": {
-      "_id": "owner_id",
-      "fullName": "John Doe",
-      "email": "john@example.com"
-    },
-    "createdAt": "2024-01-01T00:00:00.000Z",
-    "updatedAt": "2024-01-01T00:00:00.000Z"
-  },
-  "message": "Venue created successfully"
-}
+### 4. Update Venue (Owner/Admin)
+```http
+PUT /venues/:venueId
 ```
+**Headers:** Authorization required
+**Body:** Same as create venue
 
-### 4. Update Venue (Owner/Admin Only)
-**PUT** `/api/v1/venues/:venueId`
-
-**Headers:**
+### 5. Upload Venue Images (Owner/Admin)
+```http
+POST /venues/:venueId/images
 ```
-Authorization: Bearer <jwt_token>
-Content-Type: application/json
-```
-
-**Body:**
-```json
-{
-  "name": "Updated Court Name",
-  "pricePerHour": 60
-}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "_id": "venue_id",
-    "name": "Updated Court Name",
-    "sportType": "basketball",
-    "description": "Professional basketball court in downtown area",
-    "address": "123 Main St",
-    "city": "New York",
-    "state": "NY",
-    "lat": 40.7128,
-    "lng": -74.0060,
-    "pricePerHour": 60,
-    "imageUrl": "https://example.com/image.jpg",
-    "isApproved": false,
-    "owner": {
-      "_id": "owner_id",
-      "fullName": "John Doe",
-      "email": "john@example.com"
-    },
-    "createdAt": "2024-01-01T00:00:00.000Z",
-    "updatedAt": "2024-01-01T00:00:00.000Z"
-  },
-  "message": "Venue updated successfully"
-}
-```
-
-### 5. Upload Venue Images (Owner/Admin Only)
-**POST** `/api/v1/venues/:venueId/images`
-
-**Headers:**
-```
-Authorization: Bearer <jwt_token>
-Content-Type: multipart/form-data
-```
-
-**Body:**
-```
-images: [file1, file2, file3] (max 10 images, 10MB each)
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "images": [
-      {
-        "_id": "image_id",
-        "venue": "venue_id",
-        "imageUrl": "https://res.cloudinary.com/example/image1.jpg",
-        "uploadedAt": "2024-01-01T00:00:00.000Z"
-      }
-    ]
-  },
-  "message": "3 images uploaded successfully"
-}
-```
+**Headers:** Authorization required
+**Body:** FormData with images array
 
 ### 6. Approve Venue (Admin Only)
-**PATCH** `/api/v1/venues/:venueId/approve`
-
-**Headers:**
+```http
+PATCH /venues/:venueId/approve
 ```
-Authorization: Bearer <jwt_token>
-Content-Type: application/json
-```
-
-**Body:**
-```json
-{
-  "note": "Venue meets all requirements"
-}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "_id": "venue_id",
-    "name": "Downtown Basketball Court",
-    "isApproved": true
-  },
-  "message": "Venue approved successfully"
-}
-```
+**Headers:** Authorization required (Admin)
 
 ### 7. Reject Venue (Admin Only)
-**PATCH** `/api/v1/venues/:venueId/reject`
-
-**Headers:**
+```http
+PATCH /venues/:venueId/reject
 ```
-Authorization: Bearer <jwt_token>
-Content-Type: application/json
-```
+**Headers:** Authorization required (Admin)
 
+### 8. Get Pending Venues (Admin Only)
+```http
+GET /venues/admin/pending
+```
+**Headers:** Authorization required (Admin)
+
+---
+
+## 🏸 Court Routes
+
+### 1. Get Courts by Venue
+```http
+GET /courts/venue/:venueId
+```
+**Response:** List of courts for a specific venue
+
+### 2. Create Court (Owner/Admin)
+```http
+POST /courts
+```
+**Headers:** Authorization required
 **Body:**
 ```json
 {
-  "note": "Venue does not meet safety standards"
+  "venueId": "venue_id_here",
+  "name": "Court 1",
+  "sportType": "badminton",
+  "pricePerHour": 200,
+  "operatingHours": {
+    "monday": {"open": "06:00", "close": "22:00"}
+  }
 }
 ```
 
-**Response:**
-```json
-{
-  "success": true,
-  "data": {},
-  "message": "Venue rejected successfully"
-}
+### 3. Update Court (Owner/Admin)
+```http
+PUT /courts/:courtId
 ```
+**Headers:** Authorization required
 
-### 8. Get Pending Venues (Admin Only)
-**GET** `/api/v1/venues/admin/pending`
-
-**Headers:**
+### 4. Delete Court (Owner/Admin)
+```http
+DELETE /courts/:courtId
 ```
-Authorization: Bearer <jwt_token>
-```
+**Headers:** Authorization required
 
+---
+
+## 📅 Availability Routes
+
+### 1. Get Court Availability
+```http
+GET /availability/court/:courtId?date=2024-01-15
+```
 **Query Parameters:**
-- `page` (optional): Page number (default: 1)
-- `limit` (optional): Items per page (default: 10)
+- `date`: Date to check availability
 
-**Response:**
+### 2. Set Court Availability (Owner/Admin)
+```http
+POST /availability/court/:courtId
+```
+**Headers:** Authorization required
+**Body:**
 ```json
 {
-  "success": true,
-  "data": {
-    "venues": [
-      {
-        "_id": "venue_id",
-        "name": "Downtown Basketball Court",
-        "sportType": "basketball",
-        "description": "Professional basketball court in downtown area",
-        "address": "123 Main St",
-        "city": "New York",
-        "state": "NY",
-        "lat": 40.7128,
-        "lng": -74.0060,
-        "pricePerHour": 50,
-        "imageUrl": "https://example.com/image.jpg",
-        "isApproved": false,
-        "owner": {
-          "_id": "owner_id",
-          "fullName": "John Doe",
-          "email": "john@example.com"
-        },
-        "createdAt": "2024-01-01T00:00:00.000Z",
-        "updatedAt": "2024-01-01T00:00:00.000Z"
-      }
-    ],
-    "pagination": {
-      "currentPage": 1,
-      "totalPages": 2,
-      "total": 15,
-      "hasNext": true,
-      "hasPrev": false
-    }
-  },
-  "message": "Pending venues fetched successfully"
+  "date": "2024-01-15",
+  "startTime": "10:00",
+  "endTime": "12:00",
+  "isBlocked": false,
+  "note": "Available for booking"
 }
 ```
 
-## Error Responses
+---
+
+## 🎯 Booking Routes
+
+### 1. Create Booking (User)
+```http
+POST /bookings
+```
+**Headers:** Authorization required
+**Body:**
+```json
+{
+  "courtId": "court_id_here",
+  "date": "2024-01-15",
+  "startTime": "10:00",
+  "endTime": "12:00"
+}
+```
+
+### 2. Get User Bookings
+```http
+GET /bookings/my-bookings
+```
+**Headers:** Authorization required
+**Response:** User's booking history
+
+### 3. Cancel Booking
+```http
+PATCH /bookings/:bookingId/cancel
+```
+**Headers:** Authorization required
+
+### 4. Get Venue Bookings (Owner/Admin)
+```http
+GET /bookings/venues/:venueId
+```
+**Headers:** Authorization required (Owner/Admin)
+
+### 5. Get All Bookings (Admin Only)
+```http
+GET /bookings/admin/all
+```
+**Headers:** Authorization required (Admin)
+
+---
+
+## ⭐ Review Routes
+
+### 1. Get Venue Reviews
+```http
+GET /reviews/venue/:venueId
+```
+**Response:** All reviews for a specific venue
+
+### 2. Create Review (User)
+```http
+POST /reviews
+```
+**Headers:** Authorization required
+**Body:**
+```json
+{
+  "venueId": "venue_id_here",
+  "rating": 5,
+  "comment": "Great facility!"
+}
+```
+
+### 3. Update Review (User)
+```http
+PUT /reviews/:reviewId
+```
+**Headers:** Authorization required
+
+### 4. Delete Review (User/Admin)
+```http
+DELETE /reviews/:reviewId
+```
+**Headers:** Authorization required
+
+---
+
+## 🏢 Owner Routes (Facility Owners)
+
+### 1. Get Owner Dashboard Stats
+```http
+GET /owner/dashboard
+```
+**Headers:** Authorization required (Owner)
+**Response:** KPIs, earnings, trends, peak hours
+
+### 2. Get Owner Venues
+```http
+GET /owner/venues
+```
+**Headers:** Authorization required (Owner)
+
+### 3. Get Owner Courts
+```http
+GET /owner/venues/:venueId/courts
+```
+**Headers:** Authorization required (Owner)
+
+### 4. Create Court
+```http
+POST /owner/courts
+```
+**Headers:** Authorization required (Owner)
+
+### 5. Update Court
+```http
+PUT /owner/courts/:courtId
+```
+**Headers:** Authorization required (Owner)
+
+### 6. Delete Court
+```http
+DELETE /owner/courts/:courtId
+```
+**Headers:** Authorization required (Owner)
+
+### 7. Manage Court Availability
+```http
+POST /owner/courts/:courtId/availability
+```
+**Headers:** Authorization required (Owner)
+
+### 8. Get Owner Bookings
+```http
+GET /owner/venues/:venueId/bookings?status=booked&date=2024-01-15&page=1&limit=10
+```
+**Headers:** Authorization required (Owner)
+
+---
+
+## 👑 Admin Routes
+
+### 1. Get Admin Dashboard Stats
+```http
+GET /admin/dashboard
+```
+**Headers:** Authorization required (Admin)
+**Response:** Global platform statistics
+
+### 2. Get User List
+```http
+GET /admin/users?role=user&page=1&limit=10
+```
+**Headers:** Authorization required (Admin)
+
+### 3. Ban/Unban User
+```http
+PATCH /admin/users/:userId/ban
+```
+**Headers:** Authorization required (Admin)
+
+### 4. Get User Booking History
+```http
+GET /admin/users/:userId/bookings
+```
+**Headers:** Authorization required (Admin)
+
+---
+
+## 📊 Data Models
+
+### User
+```json
+{
+  "_id": "user_id",
+  "fullName": "John Doe",
+  "email": "john@example.com",
+  "profilePic": "avatar_url",
+  "role": "user|owner|admin|guest",
+  "isVerified": true,
+  "createdAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+### Venue
+```json
+{
+  "_id": "venue_id",
+  "owner": "user_id",
+  "name": "Sports Complex",
+  "sportType": "badminton",
+  "description": "Professional courts",
+  "address": "123 Sports Street",
+  "city": "Mumbai",
+  "state": "Maharashtra",
+  "lat": 19.0760,
+  "lng": 72.8777,
+  "pricePerHour": 200,
+  "amenities": ["parking", "shower"],
+  "operatingHours": {
+    "monday": {"open": "06:00", "close": "22:00"}
+  },
+  "isApproved": true,
+  "createdAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+### Court
+```json
+{
+  "_id": "court_id",
+  "venue": "venue_id",
+  "name": "Court 1",
+  "sportType": "badminton",
+  "pricePerHour": 200,
+  "operatingHours": {
+    "monday": {"open": "06:00", "close": "22:00"}
+  },
+  "isActive": true,
+  "createdAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+### Booking
+```json
+{
+  "_id": "booking_id",
+  "user": "user_id",
+  "court": "court_id",
+  "date": "2024-01-15",
+  "startTime": "10:00",
+  "endTime": "12:00",
+  "priceTotal": 400,
+  "paymentStatus": "paid",
+  "status": "booked",
+  "createdAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+### Review
+```json
+{
+  "_id": "review_id",
+  "user": "user_id",
+  "venue": "venue_id",
+  "rating": 5,
+  "comment": "Great facility!",
+  "createdAt": "2024-01-01T00:00:00.000Z"
+}
+```
+
+---
+
+## 🔧 Error Handling
 
 All endpoints return consistent error responses:
 
 ```json
 {
   "success": false,
-  "message": "Error message",
-  "errors": [
-    {
-      "field": "fieldName",
-      "message": "Field-specific error message"
-    }
-  ]
+  "message": "Error description",
+  "statusCode": 400
 }
 ```
 
-## Common HTTP Status Codes
+## 📝 Notes
 
-- `200`: Success
-- `201`: Created
-- `400`: Bad Request
-- `401`: Unauthorized
-- `403`: Forbidden
-- `404`: Not Found
-- `500`: Internal Server Error
+1. **OTP Verification**: Users must verify their email with OTP before they can log in
+2. **Role-Based Access**: Different endpoints require different user roles
+3. **File Uploads**: Image uploads use Cloudinary for storage
+4. **Pagination**: List endpoints support pagination with `page` and `limit` parameters
+5. **Search & Filters**: Venue search supports multiple filter options
+6. **Real-time Validation**: Booking system prevents double-booking and validates time slots
 
-## Sport Types
+## 🚀 Getting Started
 
-Available sport types for venues:
-- basketball
-- tennis
-- badminton
-- volleyball
-- soccer
-- cricket
-- baseball
-- football
-- rugby
-- hockey
-- other
-
-## File Upload Limits
-
-- Maximum file size: 10MB per image
-- Maximum images per upload: 10
-- Supported formats: JPG, PNG, GIF, WebP
-- Images are automatically uploaded to Cloudinary and local files are cleaned up 
+1. Set up environment variables (MongoDB, JWT secrets, Cloudinary, Email)
+2. Install dependencies: `npm install`
+3. Start development server: `npm run dev`
+4. Access API at: `http://localhost:8000/api/v1` 

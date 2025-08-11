@@ -6,4 +6,5 @@ export { Court } from "./court.model.js";
 export { CourtAvailability } from "./courtAvailability.model.js";
 export { Booking } from "./booking.model.js";
 export { Review } from "./review.model.js";
-export { AdminAction } from "./adminAction.model.js"; 
+export { AdminAction } from "./adminAction.model.js";
+export { OTP } from "./otp.model.js"; 

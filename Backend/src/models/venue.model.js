@@ -71,6 +71,31 @@ const VenueSchema = new mongoose.Schema(
       required: [true, "Price per hour is required"],
       min: 0,
     },
+    amenities: [{
+      type: String,
+      trim: true,
+      enum: [
+        "parking",
+        "shower",
+        "changing_room",
+        "equipment_rental",
+        "coaching",
+        "cafe",
+        "wifi",
+        "locker_room",
+        "first_aid",
+        "water_dispenser"
+      ]
+    }],
+    operatingHours: {
+      monday: { open: String, close: String },
+      tuesday: { open: String, close: String },
+      wednesday: { open: String, close: String },
+      thursday: { open: String, close: String },
+      friday: { open: String, close: String },
+      saturday: { open: String, close: String },
+      sunday: { open: String, close: String }
+    },
     imageUrl: {
       type: String,
       default: "",

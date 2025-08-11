@@ -12,6 +12,8 @@ import availabilityRoutes from "./routes/availability.routes.js";
 import bookingRoutes from "./routes/booking.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import ownerRoutes from "./routes/owner.routes.js";
+import otpRoutes from "./routes/otp.routes.js";
 
 dotenv.config();
 
@@ -35,6 +37,8 @@ app.use("/api/v1", availabilityRoutes); // Handles: court availability managemen
 app.use("/api/v1/bookings", bookingRoutes); // Handles: booking operations
 app.use("/api/v1/reviews", reviewRoutes); // Handles: review operations
 app.use("/api/v1/admin", adminRoutes); // Handles: admin dashboard and management
+app.use("/api/v1/owner", ownerRoutes); // Handles: facility owner dashboard and management
+app.use("/api/v1/otp", otpRoutes); // Handles: OTP verification
 
 // Root route
 app.get("/", (req, res) => {
