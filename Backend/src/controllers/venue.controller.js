@@ -161,6 +161,12 @@ export const getVenueById = asyncHandler(async (req, res) => {
 
 // =================== CREATE VENUE (Facility Owner Only) ===================
 export const createVenue = asyncHandler(async (req, res) => {
+  console.log("=== VENUE CREATION DEBUG ===");
+  console.log("User:", req.user);
+  console.log("User role:", req.user.role);
+  console.log("Request body:", req.body);
+  console.log("Files:", req.files);
+  
   const {
     name,
     description,
@@ -170,10 +176,16 @@ export const createVenue = asyncHandler(async (req, res) => {
     amenities = []
   } = req.body;
 
-  // Check if user has the right role
-  if (req.user.role !== "Facility Owner" && req.user.role !== "admin") {
-    throw new ApiError(403, "Only Facility Owners can create venues");
+  // Check if user has the right role - accept any owner-related role
+  console.log("Checking user role:", req.user.role);
+  console.log("Allowed roles:", ["owner", "Facility Owner", "admin"]);
+  
+  if (!["owner", "Facility Owner", "admin"].includes(req.user.role)) {
+    console.log("Access denied for role:", req.user.role);
+    throw new ApiError(403, "Only owners, facility owners, and admins can create venues");
   }
+  
+  console.log("Role check passed for:", req.user.role);
 
   // Validate required fields
   if (!name || !description || !location || !sports_supported || !price_per_hour) {
@@ -211,11 +223,25 @@ export const createVenue = asyncHandler(async (req, res) => {
       throw new ApiError(500, "Failed to upload photos");
     }
   } else {
-    throw new ApiError(400, "At least one photo is required");
+    // For testing, allow venues without photos temporarily
+    photoUrls = ["https://source.unsplash.com/400x300/?stadium,sports"];
+    console.log("No photos provided, using placeholder image");
   }
 
   try {
     // Create venue
+    console.log("Creating venue with data:", {
+      owner: req.user._id,
+      name,
+      description,
+      location,
+      sports_supported,
+      price_per_hour: parseFloat(price_per_hour),
+      amenities,
+      photos: photoUrls,
+      status: "approved"
+    });
+    
     const venue = await Venue.create({
       owner: req.user._id,
       name,
@@ -225,12 +251,16 @@ export const createVenue = asyncHandler(async (req, res) => {
       price_per_hour: parseFloat(price_per_hour),
       amenities,
       photos: photoUrls,
-      status: req.user.role === "admin" ? "approved" : "approved" // Auto-approve for now
+      status: "approved" // Auto-approve all venues for now
     });
+
+    console.log("Venue created successfully:", venue._id);
 
     // Populate owner details
     const populatedVenue = await Venue.findById(venue._id)
       .populate("owner", "fullName email");
+
+    console.log("Venue creation completed successfully");
 
     return res.status(201).json({
       success: true,

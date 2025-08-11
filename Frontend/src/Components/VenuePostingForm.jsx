@@ -140,9 +140,9 @@ export default function VenuePostingForm() {
       toast.error("Valid price per hour is required");
       return;
     }
+    // Photos are now optional for testing
     if (photos.length === 0) {
-      toast.error("At least one photo is required");
-      return;
+      console.log("No photos selected, will use placeholder");
     }
 
     setIsSubmitting(true);
@@ -159,10 +159,12 @@ export default function VenuePostingForm() {
         }
       });
 
-      // Add photos
-      photos.forEach(photo => {
-        formDataToSend.append('photos', photo);
-      });
+      // Add photos if any
+      if (photos.length > 0) {
+        photos.forEach(photo => {
+          formDataToSend.append('photos', photo);
+        });
+      }
 
       const response = await axios.post('/api/v1/venue', formDataToSend, {
         headers: {
@@ -312,7 +314,7 @@ export default function VenuePostingForm() {
 
           {/* Photos */}
           <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} shadow-lg`}>
-            <h2 className="text-2xl font-semibold mb-4">Photos *</h2>
+            <h2 className="text-2xl font-semibold mb-4">Photos (Optional)</h2>
             
             <div className="mb-4">
               <label className="block text-sm font-medium mb-2">Upload Photos</label>
@@ -328,7 +330,7 @@ export default function VenuePostingForm() {
                 }`}
               />
               <p className="text-sm text-gray-500 mt-1">
-                Maximum 10 photos. Supported formats: JPG, PNG, WebP. Max size: 10MB each.
+                Maximum 10 photos. Supported formats: JPG, PNG, WebP. Max size: 10MB each. Photos are optional.
               </p>
             </div>
 

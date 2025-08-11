@@ -17,6 +17,11 @@ import { requireAdmin, requireOwnerOrAdmin, requireVenueOwnership } from "../mid
 const router = Router();
 
 // =================== PUBLIC ROUTES ===================
+// Debug route to test if server is working
+router.get("/test", (req, res) => {
+  res.json({ message: "Venue API is working!", timestamp: new Date().toISOString() });
+});
+
 // Home route - Get approved venues for home page
 router.get("/home", getHomeVenues);
 

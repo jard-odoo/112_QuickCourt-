@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon -r dotenv/config --experimental-json-modules src/Index.js",
-    "start": "node --experimental-json-modules src/Index.js"
+    "start": "node --experimental-json-modules src/Index.js",
+    "test-api": "node --experimental-json-modules test-venue-api.js"
   },
   "keywords": [
     "stackit"

@@ -109,7 +109,7 @@ export default function HomeVenues() {
           <p className="text-gray-500 dark:text-gray-500 mb-6">
             Be the first to post a venue and help others discover great sports facilities!
           </p>
-          {currentUser?.role === "Facility Owner" && (
+          {(currentUser?.role === "Facility Owner" || currentUser?.role === "owner") && (
             <Link
               to="/post-venue"
               className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -128,7 +128,7 @@ export default function HomeVenues() {
         <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
           Discover Venues
         </h2>
-        {currentUser?.role === "Facility Owner" && (
+        {(currentUser?.role === "Facility Owner" || currentUser?.role === "owner") && (
           <Link
             to="/post-venue"
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
