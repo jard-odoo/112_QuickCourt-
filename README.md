@@ -1,162 +1,194 @@
-# **QuickCourt**  
-### Local Sports Booking & Community Platform  
+# QuickCourt – Sports Venue Booking Platform
 
-QuickCourt is a full-stack platform enabling **sports enthusiasts** to discover and book sports facilities, and allowing **facility owners** to manage venues, courts, and bookings. The application also supports **match creation and joining**, enabling community engagement beyond simple bookings.  
-
----
-
-## **Table of Contents**
-- [Overview](#overview)  
-- [Key Features](#key-features)  
-- [System Architecture](#system-architecture)  
-- [Tech Stack](#tech-stack)  
-- [Installation & Setup](#installation--setup)  
-- [API Endpoints](#api-endpoints)  
-- [Future Enhancements](#future-enhancements)  
-- [License](#license)  
+## Table of Contents
+1. [Introduction](#1-introduction)  
+2. [Data Model Architecture](#2-data-model-architecture)  
+3. [Product Overview](#3-product-overview)  
+   - [Features](#31-features)  
+   - [User Interface Samples](#32-user-interface-samples)  
+4. [API Documentation](#4-api-documentation)  
+5. [Installation & Setup](#5-installation--setup)  
+6. [Screenshot Index](#6-screenshot-index)  
+7. [License](#7-license)  
+8. [Contact](#8-contact)
 
 ---
 
-## **Overview**  
+## 1. Introduction
 
-QuickCourt solves the problem of **fragmented local sports booking** by providing a single, user-friendly interface for:  
-- Browsing sports venues and courts  
-- Real-time booking with availability validation  
-- Community match creation and joining  
-- Role-based dashboards for **Users**, **Facility Owners**, and **Admins**  
+**QuickCourt** is an intuitive sports venue booking platform that connects sports enthusiasts with local venues and facility owners.  
+Whether you are a **player** searching for available courts or a **venue owner** managing bookings, QuickCourt delivers a seamless, modern, and responsive experience.
 
----
-
-## **Key Features**  
-
-### **For Users**
-- Role-based authentication (JWT + OTP verification)
-- Browse and search venues with **filters** (sport type, price, location, rating)  
-- View detailed venue information including amenities, reviews, and operating hours  
-- Real-time booking with **double-booking prevention**  
-- Manage bookings: view, cancel, and review completed sessions  
-- Join or create matches to play with others in the community  
-
-### **For Facility Owners**
-- Venue and court management with image uploads (Cloudinary)  
-- Flexible pricing, amenities, and operating hours configuration  
-- Booking calendar and dashboard KPIs (total bookings, earnings, active courts)  
-- Availability management (including blocking for maintenance)  
-- Booking trend analytics and peak-hour heatmaps  
-
-### **For Admins**
-- Venue approval workflow (approve/reject with comments)  
-- Platform-wide analytics (user trends, most active sports, booking volume)  
-- User management (search, filter, ban/unban)  
-- Moderation of reported venues or reviews  
+Our mission:  
+> To make booking sports venues as easy and fast as ordering a coffee — with powerful tools for venue owners and admins.
 
 ---
 
-## **System Architecture**
-- **Frontend**: React (Vite) + TailwindCSS + DaisyUI  
-- **Backend**: Node.js + Express  
-- **Database**: MongoDB + Mongoose  
-- **Authentication**: JWT (Access + Refresh tokens), OTP verification  
-- **Storage**: Cloudinary for image hosting  
-- **Optional**: WebSockets/SSE for real-time booking updates  
+## 2. Data Model Architecture
 
-**Architecture Diagram:**
-```
-[React Frontend]  <-->  [Express API]  <-->  [MongoDB]
-                              |
-                         [Cloudinary]
-```
+Our data model is designed to support high scalability, secure transactions, and flexible integrations.
 
----
+**Key Highlights:**  
+- **User Model** – Manages authentication, profiles, and roles (`player`, `owner`, `admin`).  
+- **Venue Model** – Stores venue details, facilities, location, and pricing.  
+- **Court Model** – Represents individual courts with availability schedules.  
+- **Booking Model** – Handles user bookings, payments, and status tracking.  
+- **Court Availability Model** – Optimizes slot management.  
+- **Subscription Model** – Supports venue plans and premium features.  
+- **Review Model** – Stores feedback and ratings.  
+- **Like Model** – Tracks user likes for venues and posts.  
+- **Notification Model** – Stores system-generated alerts and messages.
 
-## **Tech Stack**
-| Layer          | Technology |
-|----------------|------------|
-| Frontend       | React (Vite), TailwindCSS, DaisyUI, Framer Motion |
-| Backend        | Node.js, Express.js |
-| Database       | MongoDB, Mongoose |
-| Auth & Security| JWT, bcrypt, OTP |
-| File Storage   | Cloudinary |
-| Deployment     | Vercel (Frontend), Render/Heroku (Backend) |
+### Data Model Diagram  
+![QuickCourt Data Model Diagram](Docs/assets/QuickCourt_Data_Model.png)  
+*Visual representation of the database schema showcasing relationships and key entities.*
+
+### Data Model PDF (Download)  
+[📄 Download QuickCourt Data Model (PDF)](Docs/assets/QuickCourt_Data_Model.pdf)
 
 ---
 
-## **Installation & Setup**
+## 3. Product Overview
 
-### **Prerequisites**
-- Node.js ≥ 18
-- MongoDB Atlas or local MongoDB instance
-- Cloudinary account
+QuickCourt bridges the gap between **sports lovers** and **venue managers** by offering an all-in-one platform for browsing, booking, and managing sports facilities.
 
-### **1. Clone the Repository**
-```bash
-git clone https://github.com/your-username/quickcourt.git
-cd quickcourt
-```
+### 3.1 Features
 
-### **2. Install Dependencies**
-```bash
+####  For Players
+- Search and filter sports venues by location, sport type, and availability.  
+- View detailed venue information with photos, amenities, and pricing.  
+- Book courts in real-time with instant confirmation.  
+- Receive booking reminders and updates.
+
+####  For Venue Owners
+- Manage multiple venues and courts from a unified dashboard.  
+- Set custom availability and pricing per court.  
+- Track and manage bookings seamlessly.  
+- Upload venue photos and highlight amenities.
+
+####  For Admins
+- Monitor platform-wide activity and metrics.  
+- Manage user roles and permissions with ease.  
+- Oversee dispute resolutions and enforce quality checks.
+
+---
+
+### 3.2 User Interface Samples
+
+#### **Landing Page**  
+![Landing Page](Docs/assets/landing-page.jpg)  
+The landing page welcomes visitors with a clean, modern interface.  
+- Location-based search detects your city automatically.  
+- Featured sports categories allow instant navigation.  
+- A hero section promotes trending venues.
+
+#### **Home Page**  
+![Home Page](Docs/assets/home-page.jpg)  
+A personalized dashboard tailored for logged-in users.  
+- Displays upcoming bookings and quick access actions.  
+- Recommends venues based on previous searches.  
+- Provides booking history at a glance.
+
+#### **Venue Details Page**  
+![Venue Details](Docs/assets/venue-details.jpg)  
+An informative venue profile showcasing:  
+- High-quality venue images.  
+- Amenities and pricing.  
+- Court availability schedules.  
+- Integrated Google Maps location.
+
+#### **Owner Dashboard**  
+![Owner Dashboard](Docs/assets/owner-dashboard.png)  
+Designed for venue owners to:  
+- Manage courts and bookings.  
+- Adjust schedules in real time.  
+- Track earnings and booking analytics.
+
+#### **Admin Dashboard**  
+![Admin Dashboard](Docs/assets/admin-dashboard.png)  
+Provides admins with:  
+- Platform-wide monitoring.  
+- User management tools.  
+- Booking and venue statistics.
+
+---
+
+## 4. API Documentation
+
+### Authentication
+- `POST /api/v1/auth/register` – Create a new account.  
+- `POST /api/v1/auth/login` – Authenticate user and return JWT.  
+- `GET /api/v1/auth/profile` – Fetch logged-in user profile.
+
+### Venues
+- `GET /api/v1/venues` – List all venues.  
+- `GET /api/v1/venues/:id` – Get detailed venue info.  
+- `POST /api/v1/venues` – Add a new venue _(owner/admin)_.  
+- `PATCH /api/v1/venues/:id` – Update venue details.
+
+### Bookings
+- `POST /api/v1/bookings` – Create a booking.  
+- `GET /api/v1/bookings/user` – List all bookings for logged-in user.  
+- `PATCH /api/v1/bookings/:id/cancel` – Cancel a booking.
+
+### Admin
+- `GET /api/v1/admin/reports` – Get platform reports.  
+- `PATCH /api/v1/admin/user/:id` – Manage user roles.
+
+---
+
+## 5. Installation & Setup
+
+### 1️⃣ Clone the Repository
+git clone https://github.com/Tushardesaiii/QuickCourt.git
+cd QuickCourt
+
+text
+
+### 2️⃣ Install Dependencies
 npm install
-```
 
-### **3. Configure Environment Variables**
-Create a `.env` file in the **backend** folder:
-```env
-PORT=8000
-MONGO_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/quickcourt
+text
+
+### 3️⃣ Configure Environment Variables
+
+Create a `.env` file in the root directory and add:
+
+MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_secret_key
-REFRESH_TOKEN_SECRET=your_refresh_secret
-CLOUDINARY_CLOUD_NAME=xxx
-CLOUDINARY_API_KEY=xxx
-CLOUDINARY_API_SECRET=xxx
-```
+CLOUDINARY_URL=your_cloudinary_url
 
-### **4. Start Development Servers**
-Backend:
-```bash
-cd backend
+text
+
+### 4️⃣ Run the Development Server
 npm run dev
-```
-Frontend:
-```bash
-cd frontend
-npm run dev
-```
+
+text
 
 ---
 
-## **API Endpoints**
+## 6. Screenshot Index
 
-### **Authentication**
-- `POST /auth/register` — Register a new user  
-- `POST /auth/login` — Login with email/password  
-- `POST /auth/guest-login` — Anonymous guest login  
-- `GET /auth/me` — Get current user profile  
-
-### **Venues & Courts**
-- `GET /venues` — List & search venues with filters + pagination  
-- `POST /venues` — Create venue (Owner/Admin)  
-- `GET /courts/venue/:venueId` — Courts in a venue  
-
-### **Bookings**
-- `POST /bookings` — Create booking (User)  
-- `GET /bookings/my-bookings` — User booking history  
-- `PATCH /bookings/:id/cancel` — Cancel a booking  
-
-### **Matches**
-- `POST /matches` — Create a match  
-- `POST /matches/:id/join` — Join match  
-- `POST /matches/:id/leave` — Leave match  
+| Screenshot         | Description                                | Image                                     |
+|--------------------|--------------------------------------------|-------------------------------------------|
+| **Landing Page**    | Overview of QuickCourt with location-based venue search | ![Landing Page](Docs/assets/landing-page.jpg)          |
+| **Home Page**       | Personalized user dashboard                 | ![Home Page](Docs/assets/home-page.jpg)                |
+| **Venue Details**   | Venue images, amenities, and booking options | ![Venue Details](Docs/assets/venue-details.jpg)        |
+| **Admin Dashboard** | Full platform control for admins            | ![Admin Dashboard](Docs/assets/admin-dashboard.png)    |
+| **Owner Dashboard** | Venue and booking management for owners      | ![Owner Dashboard](Docs/assets/owner-dashboard.png)    |
 
 ---
 
-## **Future Enhancements**
-- Real-time booking updates with WebSockets  
-- AI-based venue recommendations based on user activity  
-- Payment gateway integration for online payments  
-- Push notifications for booking reminders  
+## 7. License
+
+This project is licensed under the **MIT License** – you are free to use, modify, and distribute it, provided you include attribution to the original author.
 
 ---
 
-## **License**
-MIT License – You are free to use and modify this project with attribution.
+## 8. Contact
+
+For inquiries, collaboration, or support, please reach out:
+
+- **Email:** imtushardesai@.com  
+  
+Thank You Odoo Team
