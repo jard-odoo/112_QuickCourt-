@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "../axios";
 import { useTheme } from "../context/ThemeContext";
-import FormDebug from "./FormDebug";
+
 
 const sportsOptions = [
   "basketball",
@@ -39,7 +39,7 @@ export default function VenuePostingForm() {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    location: "",             // only location, no city/state/address
+    location: "",             
     sports_supported: [],
     price_per_hour: "",
     amenities: []
@@ -194,8 +194,8 @@ export default function VenuePostingForm() {
   };
 
   return (
-    <div className={`min-h-screen py-8 px-4 ${theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
-      <FormDebug formData={formData} photos={photos} />
+    <div className={`min-h-screen py-8 pt-17 px-4 ${theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
+     
       <div className="max-w-4xl mx-auto">
         <h1 className="text-4xl font-bold mb-6 text-center">Post a New Venue</h1>
         <form onSubmit={handleSubmit} className="space-y-6">

@@ -93,8 +93,8 @@ function App() {
         <Route path="/venues" element={<Venues />} />
         <Route path="/venue/:venueId" element={<VenueDetailPage />} />
         <Route path="/post-venue" element={<ProtectedRoute><VenuePostingForm /></ProtectedRoute>} />
-        <Route path="/booking/:venueId" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />
-        <Route path="/mybookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
+      <Route path="/booking/:venueId/:courtId?" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />
+   <Route path="/mybookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
 
         {/* Protected Routes */}
         <Route

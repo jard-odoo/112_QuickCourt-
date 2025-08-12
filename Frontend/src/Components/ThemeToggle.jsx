@@ -3,37 +3,39 @@ import { Moon, Sun, Laptop } from "lucide-react";
 
 export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const iconColor = theme === "dark" ? "#fff" : "#000";
+
+  // Colors for icons depending on background
+  const getIconColor = (mode) => {
+    if (theme === mode) return "#fff"; // White icon for active mode
+    return theme === "dark" ? "#d1d5db" : "#374151"; // Gray in dark, darker in light
+  };
+
+  const buttonBaseClasses =
+    "p-2 rounded-full transition-all duration-200 flex items-center justify-center";
+  const activeClasses = "bg-blue-600 hover:bg-blue-700 shadow-md";
+  const inactiveClasses =
+    "bg-transparent hover:bg-gray-200 dark:hover:bg-gray-700";
+
+  const options = [
+    { mode: "light", Icon: Sun, label: "Light mode" },
+    { mode: "dark", Icon: Moon, label: "Dark mode" },
+    { mode: "system", Icon: Laptop, label: "System mode" },
+  ];
 
   return (
     <div className="flex items-center gap-2 px-2">
-      <button
-        onClick={() => setTheme("light")}
-        className={`p-2 rounded-full hover:bg-muted transition-colors ${
-          theme === "light" ? "bg-muted" : ""
-        }`}
-        aria-label="Light mode"
-      >
-        <Sun className="w-5 h-5" color={iconColor} />
-      </button>
-      <button
-        onClick={() => setTheme("dark")}
-        className={`p-2 rounded-full hover:bg-muted transition-colors ${
-          theme === "dark" ? "bg-muted" : ""
-        }`}
-        aria-label="Dark mode"
-      >
-        <Moon className="w-5 h-5" color={iconColor} />
-      </button>
-      <button
-        onClick={() => setTheme("system")}
-        className={`p-2 rounded-full hover:bg-muted transition-colors ${
-          theme === "system" ? "bg-muted" : ""
-        }`}
-        aria-label="System mode"
-      >
-        <Laptop className="w-5 h-5" color={iconColor} />
-      </button>
+      {options.map(({ mode, Icon, label }) => (
+        <button
+          key={mode}
+          onClick={() => setTheme(mode)}
+          aria-label={label}
+          className={`${buttonBaseClasses} ${
+            theme === mode ? activeClasses : inactiveClasses
+          }`}
+        >
+          <Icon className="w-5 h-5" color={getIconColor(mode)} />
+        </button>
+      ))}
     </div>
   );
 }

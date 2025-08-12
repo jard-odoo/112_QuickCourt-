@@ -336,7 +336,7 @@ export default function Signup() {
                     name="role"
                     value={formData.role}
                     onChange={handleInputChange}
-                    className="h-11 text-sm border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 rounded-lg transition-colors"
+                    className="h-11 text-sm border-2 border-gray-200 dark:border-gray-300 focus:border-blue-500 dark:focus:border-blue-400 bg-amber-50 rounded-lg transition-colors"
                     required
                   >
                     <option value="user">User</option>

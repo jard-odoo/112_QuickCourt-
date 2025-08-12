@@ -11,15 +11,16 @@ import {
   MobileNavMenu,
 } from "../Ui/resizable-navbar";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom"; // <-- import useNavigate
 
 export default function LandingNavbar() {
   const navItems = [
-    { name: "Login", link: "/login" },
-    { name: "Signup", link: "/signup" },
-    { name: "Documentation", link: "/Documentation" },
+    
+    { name: "Documentation", link: "/Documentation" }
   ];
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate(); // <-- get navigate function
 
   return (
     <div className="fixed top-0 left-0 w-full z-50">
@@ -28,8 +29,19 @@ export default function LandingNavbar() {
           <NavbarLogo />
           <NavItems items={navItems} />
           <div className="flex items-center gap-4">
-            <NavbarButton variant="secondary">Login</NavbarButton>
-            <NavbarButton variant="primary">Signup</NavbarButton>
+            {/* Added onClick handlers to navigate */}
+            <NavbarButton
+              variant="secondary"
+              onClick={() => navigate("/login")}
+            >
+              Login
+            </NavbarButton>
+            <NavbarButton
+              variant="primary"
+              onClick={() => navigate("/signup")}
+            >
+              Signup
+            </NavbarButton>
           </div>
         </NavBody>
 
@@ -57,10 +69,24 @@ export default function LandingNavbar() {
               </a>
             ))}
             <div className="flex flex-col gap-4 mt-4">
-              <NavbarButton variant="primary" className="w-full">
+              <NavbarButton
+                variant="primary"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  navigate("/login");
+                }}
+                className="w-full"
+              >
                 Login
               </NavbarButton>
-              <NavbarButton variant="primary" className="w-full">
+              <NavbarButton
+                variant="primary"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  navigate("/signup");
+                }}
+                className="w-full"
+              >
                 Sign up
               </NavbarButton>
             </div>

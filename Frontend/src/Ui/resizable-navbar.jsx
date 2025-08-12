@@ -195,7 +195,7 @@ export const NavbarLogo = () => {
       href="/"
       className="relative z-20 mr-4 flex items-center space-x-2 px-2 py-1 text-sm font-normal text-black">
       <img
-        src="https://assets.aceternity.com/logo-dark.png"
+        src="https://imgs.search.brave.com/3Nd5ko_UG9_rROca4u4ugfWWCs7eRw3-fsJ1qXLTLWI/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/ZnJlZXBpay5jb20v/cHJlbWl1bS1wc2Qv/YmxhY2stbGV0dGVy/LXEtd2l0aC1tYWdu/aWZ5aW5nLWdsYXNz/XzEwNjA0OTQtMTEx/MDQzLmpwZz9zZW10/PWFpc19oeWJyaWQ"
         alt="logo"
         width={30}
         height={30} />
