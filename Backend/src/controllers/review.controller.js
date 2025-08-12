@@ -37,19 +37,7 @@ export const addReview = asyncHandler(async (req, res) => {
     throw new ApiError(409, "You have already reviewed this venue");
   }
 
-  // Check if user has actually booked this venue (optional validation)
-  // You can uncomment this if you want to enforce that only customers can review
-  /*
-  const hasBooked = await Booking.findOne({
-    user: req.user._id,
-    court: { $in: await Court.find({ venue: venueId }).select('_id') },
-    status: { $in: ['completed', 'booked'] }
-  });
-
-  if (!hasBooked) {
-    throw new ApiError(400, "You can only review venues you have booked");
-  }
-  */
+  
 
   // Create review
   const review = await Review.create({

@@ -21,7 +21,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
   return { accessToken, refreshToken };
 };
 
-// ✅ Handle cookies differently in dev vs prod
+//  Handle cookies differently in dev vs prod
 const cookieOptions = {
 
   httpOnly: true,

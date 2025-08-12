@@ -349,10 +349,10 @@ export const createVenue = asyncHandler(async (req, res) => {
       message: "Venue created successfully"
     });
   } catch (error) {
-    // If venue creation fails, try to delete uploaded photos
+    
     if (photoUrls.length > 0) {
       console.log("Venue creation failed, cleaning up uploaded photos");
-      // Note: In production, you might want to implement Cloudinary deletion here
+ 
     }
     throw error;
   }

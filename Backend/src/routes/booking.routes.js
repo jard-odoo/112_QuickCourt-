@@ -27,9 +27,7 @@ router.patch("/:bookingId/cancel", cancelBooking);
 // =================== PAYMENT ROUTES ===================
 // Pay for approved booking
 router.post("/:bookingId/pay", async (req, res) => {
-  // This is a placeholder for payment integration
-  // In a real app, you would integrate with Stripe, Razorpay, etc.
-  res.status(200).json({
+   res.status(200).json({
     success: true,
     message: "Payment processed successfully (placeholder)"
   });

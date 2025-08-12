@@ -252,10 +252,10 @@ export const getReports = asyncHandler(async (req, res) => {
       break;
 
     case "bookings":
-      // Get cancelled or disputed bookings
+      
       filter = { status: { $in: ["cancelled"] } };
       if (status === "disputed") {
-        // You can add a disputed field to bookings if needed
+       
         filter.disputed = true;
       }
       reports = await Booking.find(filter)
@@ -269,7 +269,7 @@ export const getReports = asyncHandler(async (req, res) => {
       break;
 
     case "venues":
-      // Get rejected venues or venues with issues
+      
       filter = { isApproved: false };
       reports = await Venue.find(filter)
         .populate("owner", "fullName email")
@@ -277,7 +277,7 @@ export const getReports = asyncHandler(async (req, res) => {
       break;
 
     default:
-      // Get all types of reports
+      
       const [reviewReports, bookingReports, venueReports] = await Promise.all([
         Review.find({ rating: { $lte: 2 } }).populate("user", "fullName").populate("venue", "name"),
         Booking.find({ status: "cancelled" }).populate("user", "fullName").populate("court", "name"),
@@ -291,7 +291,7 @@ export const getReports = asyncHandler(async (req, res) => {
       ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }
 
-  // Apply pagination
+  // Pagination
   const total = reports.length;
   const startIndex = (parseInt(page) - 1) * parseInt(limit);
   const endIndex = startIndex + parseInt(limit);

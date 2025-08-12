@@ -67,7 +67,7 @@ const BookingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Compound index for court + date + startTime + endTime (as specified in requirements)
+// Compound index for court + date + startTime + endTime 
 BookingSchema.index({ court: 1, date: 1, startTime: 1, endTime: 1 });
 
 // Index for user queries
